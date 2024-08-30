@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Parking Hub",
-  description: "A Software Development 1 project by Team Wild Tech.",
+  title: "Event Hub",
+  description: "softdev 2 by team Three na Puno",
   icons: {
     icon: [
       {
@@ -21,8 +21,8 @@ export const metadata: Metadata = {
       },
       {
         media: "(prefers-color-scheme: dark",
-        url: "/logo-dark.svg",
-        href: "/logo-dark.svg",
+        url: "/logo.svg",
+        href: "/logo.svg",
       },
     ],
   },
