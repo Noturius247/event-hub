@@ -1,5 +1,4 @@
-# [<img src="/public/logo.svg" alt="Logo Dark Mode" width="32" height="32"> Parking Hub]event-hubb.vercel.app
-+1
+[<img src="https://path-to-your-logo/logo.svg" alt="Logo" width="32" height="32"> Event-hub](https://event-hubb.vercel.app)
 
 By Team-3 
 
