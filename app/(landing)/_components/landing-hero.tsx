@@ -33,19 +33,21 @@ export const LandingHero = () => {
   }, []);
 
   return (
-    <div className="text-primary font-bold py-36 text-center space-y-5">
-      <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl space-y-5 font-extrabold">
-        <h1>Park Now!</h1>
-      </div>
-      <div className="text-sm md:text-xl font-light text-primary">
-        Here at Cebu Institute of Technology - University.
-      </div>
-      <div>
-        <Link href={user ? "/dashboard" : "/sign-up"}>
-          <Button>
-            {loading ? <Spinner /> : <p>Register Here</p>}
-          </Button>
-        </Link>
+    <div className="h-screen flex items-center justify-center text-primary font-bold text-center">
+      <div className="space-y-5">
+        <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold">
+          <h1>Event Hub</h1>
+        </div>
+        <div className="text-sm md:text-xl font-light text-purple">
+          Where Connection Spark Success
+        </div>
+        <div>
+          <Link href={user ? "/dashboard" : "/sign-up"}>
+            <Button className="bg-primary hover-primary text-white transition-all duration-300">
+              {loading ? <Spinner /> : <p className="text-white">Register Here</p>}
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );
