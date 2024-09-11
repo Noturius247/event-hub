@@ -1,4 +1,4 @@
-[<img src="https://path-to-your-logo/logo.svg" alt="Logo" width="32" height="32"> Event-hub](https://event-hubb.vercel.app)
+# [<img src="https://path-to-your-logo/logo.svg" alt="Logo" width="32" height="32"> Event-hub](https://event-hubb.vercel.app)
 
 By Team-3 
 
