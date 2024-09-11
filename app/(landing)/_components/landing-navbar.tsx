@@ -32,39 +32,45 @@ export const LandingNavbar = () => {
   }, []);
 
   return (
-    <nav className="p-4 bg-transparent flex items-center justify-between">
-      <Link href="/" className="flex items-center">
-        <div className="relative h-8 w-8 mr-1">
-          <Image
-            priority
-            alt="Logo"
-            src="/logo.svg"
-            fill
-            className="dark:hidden"
-          />
-          <Image
-            priority
-            alt="Logo"
-            src="/logo-dark.svg"
-            fill
-            className="hidden dark:block"
-          />
-        </div>
-        <h2 className="w-full font-bold text-center text-primary">
-          Parking{" "}
-          <span className="bg-primary text-background border-primary-foreground px-1 rounded-sm">
-            Hub
-          </span>
-        </h2>
-      </Link>
-      <div className="flex items-center gap-x-2 ml-auto">
-        <Link href={user ? "/dashboard" : "/sign-in"}>
-          <Button>{loading ? <Spinner /> : <p>Log in</p>}</Button>
-        </Link>
-        <div>
-          <ModeToggle />
-        </div>
+    <>
+      {/* Top Bar */}
+      <div className="bg-primary text-white h-16 w-full fixed top-0 left-0 flex items-center justify-between px-8">
+        {/* Navbar Docked */}
+        <nav className="w-full flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <div className="relative h-12 w-12 mr-2">
+              <Image
+                priority
+                alt="Logo"
+                src="/logo.svg"
+                fill
+                className="dark:hidden object-contain"
+              />
+              <Image
+                priority
+                alt="Logo"
+                src="/logo.svg"
+                fill
+                className="hidden dark:block object-contain"
+              />
+            </div>
+            <div className="text-left">
+              <h2 className="font-bold text-xl text-white dark:text-white leading-none">
+                Event Hub
+              
+              </h2>
+            </div>
+          </Link>
+          <div className="flex items-center gap-x-4 ml-auto">
+            <Link href={user ? "/dashboard" : "/sign-in"}>
+              <Button className="bg-primary hover-primary text-white transition-all duration-300">
+                {loading ? <Spinner /> : <p>Log in</p>}
+              </Button>
+            </Link>
+            <ModeToggle />
+          </div>
+        </nav>
       </div>
-    </nav>
+    </>
   );
 };
