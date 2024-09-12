@@ -38,7 +38,7 @@ export const LandingNavbar = () => {
         {/* Navbar Docked */}
         <nav className="w-full flex items-center justify-between">
           <Link href="/" className="flex items-center">
-            <div className="relative h-12 w-12 mr-2">
+            <div className="relative h-24 w-24 mr-0">
               <Image
                 priority
                 alt="Logo"
@@ -54,12 +54,7 @@ export const LandingNavbar = () => {
                 className="hidden dark:block object-contain"
               />
             </div>
-            <div className="text-left">
-              <h2 className="font-bold text-xl text-white dark:text-white leading-none">
-                Event Hub
-              
-              </h2>
-            </div>
+            
           </Link>
           <div className="flex items-center gap-x-4 ml-auto">
             <Link href={user ? "/dashboard" : "/sign-in"}>

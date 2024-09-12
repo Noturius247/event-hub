@@ -31,25 +31,26 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
+    
   }
 
   .dark {
     /* Dark Mode Colors */
-    --background: 222.2 84% 4.9%;
+    --background: 0 0 88%;   
     --foreground: 210 40% 98%;
     --tabs: 215.4 16.3% 46.9%;
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 0 0 88%;
     --popover-foreground: 210 40% 98%;
-    --primary: 225 98% 35%;
+    --primary: 225 70% 35%;
     --primary-hover: 225 98% 50%;
-    --primary-foreground: 225 98% 35%; /* Adjusted for readability */
+    --primary-foreground: 225 70% 45%; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
     --secondary-foreground: 180 100% 30%; /* Darker Cyan for readability */
     --purple: 270 90% 50%; /* New Purple Color */
-    --purple-hover: 270 90% 65%; /* Lighter Purple on Hover */
+    --purple-hover:225 70% 45%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -61,8 +62,10 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
     --radius: 0.5rem;
+   
   }
 }
+
   .shape {
     position: absolute;
     border-radius: 50%;
