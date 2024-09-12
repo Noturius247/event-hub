@@ -35,10 +35,10 @@ export const LandingHero = () => {
   return (
     <div className="h-screen flex items-center justify-center text-primary font-bold text-center">
       <div className="space-y-5">
-        <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold">
+        <div className="  text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold">
           <h1>Event Hub</h1>
         </div>
-        <div className="text-sm md:text-xl font-light text-purple">
+        <div className=" text-sm md:text-xl font-light text-purple">
           Where Connection Spark Success
         </div>
         <div>
