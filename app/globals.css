@@ -17,7 +17,7 @@
     --primary-foreground: 225 98% 45%; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
-    --secondary-foreground: 180 100% 30%; /* Darker Cyan for readability */
+    --secondary-foreground: 180 30% 100%; /* White for readability */
     --purple: 270 90% 50%; /* New Purple Color */
     --purple-hover: 270 90% 65%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */
@@ -45,10 +45,10 @@
     --popover-foreground: 210 40% 98%;
     --primary: 225 70% 35%;
     --primary-hover: 225 98% 50%;
-    --primary-foreground: 225 70% 45%; /* Adjusted for readability */
+    --primary-foreground: 225 70% %; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
-    --secondary-foreground: 180 100% 30%; /* Darker Cyan for readability */
+    --secondary-foreground: 180 0% 100%; /* White for readability */
     --purple: 270 90% 50%; /* New Purple Color */
     --purple-hover:225 70% 45%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */

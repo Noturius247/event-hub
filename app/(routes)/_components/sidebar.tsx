@@ -3,11 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Car,
-  FileClock,
+  User,
+  History,
   LayoutDashboard,
   Settings,
-  SquareParking,
+  Calendar,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -15,26 +15,26 @@ import { cn } from "@/lib/utils";
 
 const routes = [
   {
-    label: "Calendar",
-    icon: LayoutDashboard,
+    label: "User Profile",
+    icon: User,
     color: "text-primary",
     href: "/dashboard",
   },
   {
-    label: "My Vehicles",
-    icon: Car,
+    label: "Dashboard",
+    icon: LayoutDashboard,
     color: "text-primary",
     href: "/my-vehicles",
   },
   {
-    label: "Parking Map",
-    icon: SquareParking,
+    label: "Calendar",
+    icon: Calendar,
     color: "text-primary",
     href: "/parking-map",
   },
   {
-    label: "Parking History",
-    icon: FileClock,
+    label: "Event History",
+    icon: History,
     color: "text-primary",
     href: "/parking-history",
   },
@@ -53,28 +53,24 @@ export const Sidebar = () => {
     <div className="space-y-4 py-4 flex flex-col h-full bg-gradient-to-b bg-muted">
       <div className="px-3 py-2 flex-1">
         <Link href="/dashboard" className="flex items-center pl-3 mb-14">
-          <div className="relative h-8 w-8 ">
+          <div className="relative">
             <Image
               loading="lazy"
               alt="Logo"
-              src="/logo.svg"
-              fill
-              className="dark:hidden"
+              src="/logo - dark.svg" //white mode
+              width={256}  
+              height={256}
+              className="dark:hidden -mt-10"
             />
             <Image
               loading="lazy"
               alt="Logo"
-              src="/logo-dark.svg"
-              fill
-              className="hidden dark:block"
+              src="/logo - dark.svg"
+              width={256}  
+              height={256}
+              className="hidden dark:block -mt-10"
             />
           </div>
-          <h2 className="w-full text-xl font-bold text-center text-primary">
-            Parking{" "}
-            <span className="bg-primary text-background  border-primary-foreground px-2 rounded-sm">
-              Hub
-            </span>
-          </h2>
         </Link>
         <div className="space-y-1">
           {routes.map((route) => (
@@ -90,7 +86,7 @@ export const Sidebar = () => {
             >
               <div className="flex items-center flex-1">
                 <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
-                {route.label}
+                <span className="text-lg">{route.label}</span>
               </div>
             </Link>
           ))}
