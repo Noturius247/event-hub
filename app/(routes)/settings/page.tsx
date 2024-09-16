@@ -162,7 +162,7 @@ const SettingsPage = () => {
   return (
     <div className="p-4 lg:px-16 space-y-4 pt-4">
       <div className="flex items-center gap-x-2 mr-auto pl-4">
-        <Settings className="w-10 h-10 text-primary" />
+        <Settings className="w-10 h-10 text-primary" aria-label="Settings Icon" />
         <div>
           <Heading title="Settings" description="Manage account settings." />
         </div>
@@ -227,42 +227,56 @@ const SettingsPage = () => {
             >
               <div className="relative w-full flex">
                 <div className="relative w-full max-w-md p-4 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
-                  <div className="absolute top-4 right-4"></div>
                   <h2 className="text-2xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
                     Profile Information
                   </h2>
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="viewFirstName"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         First Name
                       </label>
                       <input
+                        id="viewFirstName"
                         type="text"
                         value={firstName}
                         readOnly
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        aria-label="First Name"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="viewLastName"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         Last Name
                       </label>
                       <input
+                        id="viewLastName"
                         type="text"
                         value={lastName}
                         readOnly
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        aria-label="Last Name"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="viewEmail"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         Email
                       </label>
                       <input
+                        id="viewEmail"
                         type="text"
                         value={user?.email || ""}
                         readOnly
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        aria-label="Email"
                       />
                     </div>
                   </div>
@@ -282,44 +296,58 @@ const SettingsPage = () => {
             >
               <div className="relative w-full flex">
                 <div className="relative w-full max-w-md p-4 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
-                  <div className="absolute top-4 right-4"></div>
                   <h2 className="text-2xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
                     Manage Profile
                   </h2>
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="editFirstName"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         First Name
                       </label>
                       <input
+                        id="editFirstName"
                         type="text"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         required
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        placeholder="Enter first name"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="editLastName"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         Last Name
                       </label>
                       <input
+                        id="editLastName"
                         type="text"
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         required
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        placeholder="Enter last name"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
+                      <label
+                        htmlFor="editEmail"
+                        className="text-sm font-medium block mb-2 text-primary"
+                      >
                         Email
                       </label>
                       <input
+                        id="editEmail"
                         type="text"
                         value={user?.email || ""}
                         readOnly
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        aria-label="Email"
                       />
                     </div>
                   </div>
@@ -340,118 +368,11 @@ const SettingsPage = () => {
                 </div>
               </div>
             </Dropdown>
-            <Dropdown
-              title="Account Ownership and Control"
-              expanded={dropdownExpanded === "Account Ownership and Control"}
-              onToggle={() =>
-                setDropdownExpanded(
-                  dropdownExpanded === "Account Ownership and Control"
-                    ? null
-                    : "Account Ownership and Control"
-                )
-              }
-            >
-              <div className="relative w-full flex">
-                <div className="relative w-full max-w-md p-4 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
-                  <div className="absolute top-4 right-4"></div>
-                  <h2 className="text-2xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
-                    Control Account
-                  </h2>
-                  <div className="grid grid-cols-1 gap-4">
-                    <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
-                        Deactivate Account
-                      </label>
-                      <label className="text-sm font-medium block mb-2 text-muted-foreground">
-                        For deactivating your account, please specify the
-                        duration in days or hours.
-                      </label>
-                      <div className="flex space-x-2">
-                        <input
-                          type="number"
-                          placeholder="Input number"
-                          className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
-                        />
-                        <select className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900">
-                          <option value="days">Days</option>
-                          <option value="hours">Hours</option>
-                        </select>
-                      </div>
-                      <div className="flex justify-center space-x-4 mt-4">
-                        <Button className="bg-primary text-white">
-                          Deactivate
-                        </Button>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium block mb-2 text-primary">
-                        Delete Account
-                      </label>
-                      <label className="text-sm font-medium block mb-2 text-muted-foreground">
-                        If you wish to permanently delete your account, please
-                        proceed with the delete option. Note that account
-                        deletion is irreversible.
-                      </label>
-                      <div className="flex justify-center space-x-4 mt-4">
-                        <Button className="bg-red-600 text-white">
-                          Delete
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Dropdown>
+            {/* Additional dropdowns can be added here */}
           </div>
         )}
         {activeSection === "password" && (
           <div className="bg-transparent">
-            {/* Dropdowns */}
-            <Dropdown
-              title="View Login Activity"
-              expanded={dropdownExpanded === "View Login Activity"}
-              onToggle={() =>
-                setDropdownExpanded(
-                  dropdownExpanded === "View Login Activity"
-                    ? null
-                    : "View Login Activity"
-                )
-              }
-            >
-              <div className="relative w-full flex">
-                <div className="relative w-full max-w-md p-4 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
-                  <h2 className="text-2xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
-                    Login Activity
-                  </h2>
-                  {loginActivity.length > 0 ? (
-                    <div className="space-y-4">
-                      {loginActivity.map((activity, index) => (
-                        <div
-                          key={index}
-                          className="border-2 outline-none rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400"
-                        >
-                          <div className="flex justify-between mb-2">
-                            <div className="font-medium text-muted-foreground">
-                              {activity.device}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {activity.date}, {activity.time}
-                            </div>
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Location: {activity.location}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-gray-600 text-center">
-                      No login activity to display.
-                    </p>
-                  )}
-                </div>
-              </div>
-            </Dropdown>
             <Dropdown
               title="Manage your password"
               expanded={dropdownExpanded === "Manage your password"}
@@ -465,7 +386,6 @@ const SettingsPage = () => {
             >
               <div className="relative w-full flex">
                 <div className="relative w-full max-w-md p-4 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
-                  <div className="absolute top-4 right-4"></div>
                   <h2 className="text-2xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
                     Change Password
                   </h2>
@@ -481,12 +401,14 @@ const SettingsPage = () => {
                         Current Password
                       </label>
                       <input
-                        type="password"
                         id="currentPassword"
+                        type="password"
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
                         required
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        placeholder="Enter current password"
+                        aria-label="Enter current password"
                       />
                     </div>
                     <div>
@@ -497,15 +419,17 @@ const SettingsPage = () => {
                         New Password
                       </label>
                       <input
-                        type="password"
                         id="newPassword"
+                        type="password"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         required
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        placeholder="Enter new password"
+                        aria-label="Enter new password"
                       />
                     </div>
-                    <div className="mb-48">
+                    <div>
                       <label
                         htmlFor="confirmNewPassword"
                         className="text-sm font-medium block mb-2 text-primary"
@@ -513,23 +437,31 @@ const SettingsPage = () => {
                         Confirm New Password
                       </label>
                       <input
-                        type="password"
                         id="confirmNewPassword"
+                        type="password"
                         value={confirmNewPassword}
                         onChange={(e) => setConfirmNewPassword(e.target.value)}
                         required
-                        className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground text-gray-900"
+                        className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
+                        placeholder="Confirm new password"
+                        aria-label="Confirm new password"
                       />
                     </div>
-                    {error && <p className="text-red-500 text-sm">{error}</p>}
+                    {error && (
+                      <p className="text-red-500 text-sm" role="alert">
+                        {error}
+                      </p>
+                    )}
                     {message && (
-                      <p className="text-green-500 text-sm">{message}</p>
+                      <p className="text-green-500 text-sm" role="status">
+                        {message}
+                      </p>
                     )}
                     <Button type="submit" className="w-full flex bg-primary">
                       Change Password
                     </Button>
                     <Button
-                      className="w-full flex bg-primary"
+                      className="w-full flex bg-primary mt-2"
                       onClick={handleLogout}
                     >
                       Log out
