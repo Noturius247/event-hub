@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { ChevronRight } from "lucide-react";
+import Image from "next/image"; // Import Image component
 
 import { auth, firestore } from "@/firebase/config";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,6 @@ const SignInPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-
   const router = useRouter();
 
   const handleSignIn = async (event: FormEvent) => {
@@ -27,24 +27,14 @@ const SignInPage = () => {
       const user = userCredential.user;
 
       if (user.emailVerified) {
-        // Retrieve user data from local storage
         const registrationData = localStorage.getItem("registrationData");
-        const { firstName = "", lastName = "" } = registrationData
-          ? JSON.parse(registrationData)
-          : {};
+        const { firstName = "", lastName = "" } = registrationData ? JSON.parse(registrationData) : {};
 
-        // Check if user data exists in Firestore
         const userDocRef = doc(firestore, "users", user.uid);
         const userDoc = await getDoc(userDocRef);
 
         if (!userDoc.exists()) {
-          // Save user data to Firestore after email verification
-          await setDoc(userDocRef, {
-            firstName,
-            lastName,
-            email: user.email,
-            role: "user",
-          });
+          await setDoc(userDocRef, { firstName, lastName, email: user.email, role: "user" });
         }
 
         router.push("/dashboard");
@@ -53,15 +43,9 @@ const SignInPage = () => {
       }
     } catch (error) {
       if (error instanceof Error) {
-        // Provide more detailed error messages based on the error type
-        if (error.message.includes("wrong-password")) {
-          setError("Incorrect password.");
-        } else if (error.message.includes("user-not-found")) {
-          setError("No account found with this email.");
-        } else {
-          setError("An unknown error occurred.");
-        }
-        console.log(error.message);
+        if (error.message.includes("wrong-password")) setError("Incorrect password.");
+        else if (error.message.includes("user-not-found")) setError("No account found with this email.");
+        else setError("An unknown error occurred.");
       } else {
         setError("An unknown error occurred.");
       }
@@ -69,33 +53,25 @@ const SignInPage = () => {
   };
 
   return (
-    <div>
-      <div className="relative w-full max-w-md p-8 border border-primary">
-        <div className="absolute top-4 right-4">
-          <ModeToggle />
-        </div>
-        <Link href="/">
-          <h2 className="w-full text-2xl font-bold text-center mt-4 mb-8 text-primary">
-            Parking{" "}
-            <span className="bg-primary text-background border-primary-foreground px-2 rounded-lg">
-              Hub
-            </span>
-          </h2>
+    <div className="min-h-screen flex justify-center items-center bg-gray-100">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">
+        <div className="absolute top-4 right-4"><ModeToggle /></div>
+
+        {/* Logo placed above the form and linked to landing page */}
+        <Link href="/" passHref>
+          <div className="w-full flex justify-center mb-6 cursor-pointer">
+            <Image src="/logodark.svg" alt="Event Hub Logo" width={150} height={40} className="object-contain" />
+          </div>
         </Link>
-        <h3 className="w-full text-4xl font-normal text-center mt-6 mb-2 text-primary font-roboto">
-          Log in
-        </h3>
-        <p className="w-full text-s font-extralight text-center text-primary font-roboto mb-2">
-          Enter your registered account to access Parking Hub.
+
+        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary font-roboto">Log in</h3>
+        <p className="w-full text-s font-extralight text-center text-primary font-roboto mb-4">
+          Enter your registered account to access Event Hub.
         </p>
+
         <form onSubmit={handleSignIn} className="space-y-6">
           <div>
-            <label
-              htmlFor="email"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
-              Email
-            </label>
+            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary">Email</label>
             <input
               type="text"
               id="email"
@@ -107,12 +83,7 @@ const SignInPage = () => {
             />
           </div>
           <div>
-            <label
-              htmlFor="password"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
-              Password
-            </label>
+            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary">Password</label>
             <input
               type="password"
               id="password"
@@ -123,23 +94,16 @@ const SignInPage = () => {
             />
           </div>
           {error && <p className="text-red-500 text-sm">{error}</p>}
-          <Button type="submit" className="w-full flex justify-center">
-            Sign In
-          </Button>
+          <Button type="submit" className="w-full flex justify-center">Sign In</Button>
         </form>
 
         <div className="flex flex-col items-center space-y-2 mt-6">
           <p className="text-sm font-medium text-primary">
             Don&apos;t have an account?{" "}
-            <Link href="/sign-up" className="text-primary hover:underline">
-              Register here
-            </Link>
+            <Link href="/sign-up" className="text-primary hover:underline">Register here</Link>
           </p>
           <Link href="/sign-up">
-            <div
-              role="button"
-              className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white"
-            >
+            <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
               <ChevronRight className="h-8 w-8" />
             </div>
           </Link>

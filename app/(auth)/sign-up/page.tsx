@@ -7,6 +7,7 @@ import {
   sendEmailVerification,
 } from "firebase/auth";
 import { ChevronLeft } from "lucide-react";
+import Image from "next/image"; // Import Image component
 
 import { auth } from "@/firebase/config";
 import { Button } from "@/components/ui/button";
@@ -78,31 +79,29 @@ const SignUpPage = () => {
   };
 
   return (
-    <div>
-      <div className="relative w-full max-w-md p-8 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
+    <div className="min-h-screen flex justify-center items-center bg-gray-100">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg"> {/* Matched structure with Sign In page */}
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
+
+        {/* Logo placed above the form */}
         <Link href="/">
-          <h1 className="w-full text-2xl font-bold text-center mt-4 mb-8 text-primary font-poppins">
-            Parking{" "}
-            <span className="bg-primary text-background px-2 rounded-lg">
-              Hub
-            </span>
-          </h1>
+          <div className="w-full flex justify-center mb-6">
+            <Image src="/logodark.svg" alt="Event Hub Logo" width={150} height={40} className="object-contain" /> {/* Adjusted size to fit panel */}
+          </div>
         </Link>
-        <h2 className="text-4xl font-thin text-center mt-2 mb-2 font-roboto text-primary">
+
+        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary font-roboto">
           Registration Form
-        </h2>
-        <p className="text-s text-center mt-2 mb-2 font-roboto text-primary">
+        </h3>
+        <p className="w-full text-s font-extralight text-center text-primary font-roboto mb-4">
           Please fill out the form to register an account.
         </p>
+
         <form onSubmit={handleSignUp} className="space-y-6">
           <div>
-            <label
-              htmlFor="firstName"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
+            <label htmlFor="firstName" className="text-sm font-medium block mb-2 text-primary">
               First Name
             </label>
             <input
@@ -112,14 +111,11 @@ const SignUpPage = () => {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
             />
           </div>
           <div>
-            <label
-              htmlFor="lastName"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
+            <label htmlFor="lastName" className="text-sm font-medium block mb-2 text-primary">
               Last Name
             </label>
             <input
@@ -129,14 +125,11 @@ const SignUpPage = () => {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
             />
           </div>
           <div>
-            <label
-              htmlFor="email"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
+            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary">
               Email
             </label>
             <input
@@ -146,14 +139,11 @@ const SignUpPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
             />
           </div>
           <div>
-            <label
-              htmlFor="password"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
+            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary">
               Password
             </label>
             <input
@@ -162,14 +152,11 @@ const SignUpPage = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
             />
           </div>
           <div>
-            <label
-              htmlFor="confirmPassword"
-              className="text-sm font-medium block mb-2 text-primary"
-            >
+            <label htmlFor="confirmPassword" className="text-sm font-medium block mb-2 text-primary">
               Confirm Password
             </label>
             <input
@@ -178,7 +165,7 @@ const SignUpPage = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
             />
           </div>
           {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -187,7 +174,8 @@ const SignUpPage = () => {
             Sign Up
           </Button>
         </form>
-        <div className="flex flex-col items-center space-y-6 px-6 pb-4 mt-6">
+
+        <div className="flex flex-col items-center space-y-2 mt-6">
           <p className="text-sm font-medium text-primary">
             Already have an account?{" "}
             <Link href="/sign-in" className="text-primary hover:underline">
@@ -195,10 +183,7 @@ const SignUpPage = () => {
             </Link>
           </p>
           <Link href="/sign-in">
-            <div
-              role="button"
-              className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white"
-            >
+            <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
               <ChevronLeft className="h-8 w-8" />
             </div>
           </Link>
