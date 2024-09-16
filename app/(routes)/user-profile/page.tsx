@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { Car } from "lucide-react";
 
 import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
-import { Heading } from "@/app/(routes)/_components/heading";
 
-const MyVehiclesPage = () => {
+const DashboardPage = () => {
+  const [userName, setUserName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const router = useRouter();
@@ -20,6 +19,8 @@ const MyVehiclesPage = () => {
       if (user) {
         const userDoc = await getDoc(doc(firestore, "users", user.uid));
         if (userDoc.exists()) {
+          const userData = userDoc.data();
+          setUserName(`${userData.firstName} ${userData.lastName}`);
         }
       } else {
         router.push("/sign-in");
@@ -41,15 +42,15 @@ const MyVehiclesPage = () => {
 
   return (
     <div>
-      <div className="flex items-center gap-x-3 mr-auto pl-4">
-        <Car className="w-10 h-10 text-primary" />
-        <div>
-          <Heading title="My Vehicles" description="View your cars." />
-        </div>
-      </div>
-      <div className="px-4 lg:px-8 space-y-4 pt-4"></div>
+      <main className="flex flex-col items-center justify-center flex-grow mt-10">
+        {userName && (
+          <h1 className="text-4xl font-bold mb-6 ml-10">
+            Welcome, {userName}!
+          </h1>
+        )}
+      </main>
     </div>
   );
 };
 
-export default MyVehiclesPage;
+export default DashboardPage;

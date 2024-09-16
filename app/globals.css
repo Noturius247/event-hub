@@ -17,7 +17,7 @@
     --primary-foreground: 225 98% 45%; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
-    --secondary-foreground: 180 30% 100%; /* White for readability */
+    --secondary-foreground: 180 100% 30%; /* Darker Cyan for readability */
     --purple: 270 90% 50%; /* New Purple Color */
     --purple-hover: 270 90% 65%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */
@@ -31,12 +31,11 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
-    
   }
 
   .dark {
     /* Dark Mode Colors */
-    --background: 0 0 88%;   
+    --background: 0 0 88%;
     --foreground: 210 40% 98%;
     --tabs: 215.4 16.3% 46.9%;
     --card: 222.2 84% 4.9%;
@@ -45,12 +44,12 @@
     --popover-foreground: 210 40% 98%;
     --primary: 225 70% 35%;
     --primary-hover: 225 98% 50%;
-    --primary-foreground: 225 70% %; /* Adjusted for readability */
+    --primary-foreground: 225 70% 45%; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
-    --secondary-foreground: 180 0% 100%; /* White for readability */
+    --secondary-foreground: 180 100% 30%; /* Darker Cyan for readability */
     --purple: 270 90% 50%; /* New Purple Color */
-    --purple-hover:225 70% 45%; /* Lighter Purple on Hover */
+    --purple-hover: 225 70% 45%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -62,338 +61,338 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
     --radius: 0.5rem;
-   
   }
 }
 
-  .shape {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0.15;
-    z-index: 1;
-  }
+.shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.15;
+  z-index: 1;
+}
 
-  /* Top shapes */
+/* Top shapes */
+.shape-1 {
+  width: 150px;
+  height: 150px;
+  top: 5%;
+  left: 8%;
+  z-index: 1;
+  animation: move1 12s infinite linear;
+}
+
+.shape-4 {
+  width: 400px;
+  height: 400px;
+  top: 15%;
+  right: 12%;
+  z-index: 2;
+  animation: move4 20s infinite linear;
+}
+
+.shape-7 {
+  width: 200px;
+  height: 200px;
+  top: 25%;
+  right: 20%;
+  z-index: 3;
+  animation: move7 26s infinite linear;
+}
+
+.shape-8 {
+  width: 180px;
+  height: 180px;
+  top: 10%;
+  left: 60%;
+  z-index: 4;
+  animation: move8 28s infinite linear;
+}
+
+/* Bottom shapes */
+.shape-2 {
+  width: 250px;
+  height: 250px;
+  bottom: 10%;
+  left: 15%;
+  z-index: 5;
+  animation: move2 16s infinite linear;
+}
+
+.shape-3 {
+  width: 350px;
+  height: 350px;
+  bottom: 20%;
+  left: 40%;
+  z-index: 6;
+  animation: move3 18s infinite linear;
+}
+
+.shape-5 {
+  width: 300px;
+  height: 300px;
+  bottom: 8%;
+  left: 20%;
+  z-index: 7;
+  animation: move5 22s infinite linear;
+}
+
+.shape-6 {
+  width: 320px;
+  height: 320px;
+  bottom: 12%;
+  right: 18%;
+  z-index: 8;
+  animation: move6 24s infinite linear;
+}
+
+.shape-9 {
+  width: 250px;
+  height: 250px;
+  bottom: 35%;
+  right: 25%;
+  z-index: 9;
+  animation: move9 30s infinite linear;
+}
+
+.shape-10 {
+  width: 1500px;
+  height: 1500px;
+  bottom: 50%;
+  right: 45%;
+  z-index: 10;
+  animation: move10 32s infinite linear;
+}
+
+/* Circular motion animations for each shape */
+@keyframes move1 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(50px, 50px);
+  }
+  50% {
+    transform: translate(100px, 0);
+  }
+  75% {
+    transform: translate(50px, -50px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move2 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(60px, 40px);
+  }
+  50% {
+    transform: translate(120px, 0);
+  }
+  75% {
+    transform: translate(60px, -40px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move3 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(70px, 70px);
+  }
+  50% {
+    transform: translate(140px, 0);
+  }
+  75% {
+    transform: translate(70px, -70px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move4 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(80px, 60px);
+  }
+  50% {
+    transform: translate(160px, 0);
+  }
+  75% {
+    transform: translate(80px, -60px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move5 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(90px, 90px);
+  }
+  50% {
+    transform: translate(180px, 0);
+  }
+  75% {
+    transform: translate(90px, -90px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move6 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(100px, 70px);
+  }
+  50% {
+    transform: translate(200px, 0);
+  }
+  75% {
+    transform: translate(100px, -70px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move7 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(110px, 110px);
+  }
+  50% {
+    transform: translate(220px, 0);
+  }
+  75% {
+    transform: translate(110px, -110px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move8 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(120px, 80px);
+  }
+  50% {
+    transform: translate(240px, 0);
+  }
+  75% {
+    transform: translate(120px, -80px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move9 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(130px, 130px);
+  }
+  50% {
+    transform: translate(260px, 0);
+  }
+  75% {
+    transform: translate(130px, -130px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes move10 {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(140px, 100px);
+  }
+  50% {
+    transform: translate(280px, 0);
+  }
+  75% {
+    transform: translate(140px, -100px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Responsive sizing for smaller screens */
+@media (max-width: 768px) {
   .shape-1 {
-    width: 150px;
-    height: 150px;
-    top: 5%;
-    left: 8%;
-    z-index: 1;
-    animation: move1 12s infinite linear;
+    width: 100px;
+    height: 100px;
   }
 
   .shape-4 {
-    width: 400px;
-    height: 400px;
-    top: 15%;
-    right: 12%;
-    z-index: 2;
-    animation: move4 20s infinite linear;
+    width: 250px;
+    height: 250px;
   }
 
   .shape-7 {
-    width: 200px;
-    height: 200px;
-    top: 25%;
-    right: 20%;
-    z-index: 3;
-    animation: move7 26s infinite linear;
+    width: 130px;
+    height: 130px;
   }
 
   .shape-8 {
-    width: 180px;
-    height: 180px;
-    top: 10%;
-    left: 60%;
-    z-index: 4;
-    animation: move8 28s infinite linear;
+    width: 120px;
+    height: 120px;
   }
 
-  /* Bottom shapes */
   .shape-2 {
-    width: 250px;
-    height: 250px;
-    bottom: 10%;
-    left: 15%;
-    z-index: 5;
-    animation: move2 16s infinite linear;
+    width: 150px;
+    height: 150px;
   }
 
   .shape-3 {
-    width: 350px;
-    height: 350px;
-    bottom: 20%;
-    left: 40%;
-    z-index: 6;
-    animation: move3 18s infinite linear;
+    width: 200px;
+    height: 200px;
   }
 
   .shape-5 {
-    width: 300px;
-    height: 300px;
-    bottom: 8%;
-    left: 20%;
-    z-index: 7;
-    animation: move5 22s infinite linear;
+    width: 180px;
+    height: 180px;
   }
 
   .shape-6 {
-    width: 320px;
-    height: 320px;
-    bottom: 12%;
-    right: 18%;
-    z-index: 8;
-    animation: move6 24s infinite linear;
+    width: 190px;
+    height: 190px;
   }
 
   .shape-9 {
-    width: 250px;
-    height: 250px;
-    bottom: 35%;
-    right: 25%;
-    z-index: 9;
-    animation: move9 30s infinite linear;
+    width: 150px;
+    height: 150px;
   }
 
   .shape-10 {
-    width: 1500px;
-    height: 1500px;
-    bottom: 50%;
-    right: 45%;
-    z-index: 10;
-    animation: move10 32s infinite linear;
+    width: 900px;
+    height: 900px;
   }
-
-  /* Circular motion animations for each shape */
-  @keyframes move1 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(50px, 50px);
-    }
-    50% {
-      transform: translate(100px, 0);
-    }
-    75% {
-      transform: translate(50px, -50px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move2 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(60px, 40px);
-    }
-    50% {
-      transform: translate(120px, 0);
-    }
-    75% {
-      transform: translate(60px, -40px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move3 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(70px, 70px);
-    }
-    50% {
-      transform: translate(140px, 0);
-    }
-    75% {
-      transform: translate(70px, -70px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move4 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(80px, 60px);
-    }
-    50% {
-      transform: translate(160px, 0);
-    }
-    75% {
-      transform: translate(80px, -60px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move5 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(90px, 90px);
-    }
-    50% {
-      transform: translate(180px, 0);
-    }
-    75% {
-      transform: translate(90px, -90px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move6 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(100px, 70px);
-    }
-    50% {
-      transform: translate(200px, 0);
-    }
-    75% {
-      transform: translate(100px, -70px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move7 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(110px, 110px);
-    }
-    50% {
-      transform: translate(220px, 0);
-    }
-    75% {
-      transform: translate(110px, -110px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move8 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(120px, 80px);
-    }
-    50% {
-      transform: translate(240px, 0);
-    }
-    75% {
-      transform: translate(120px, -80px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move9 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(130px, 130px);
-    }
-    50% {
-      transform: translate(260px, 0);
-    }
-    75% {
-      transform: translate(130px, -130px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-
-  @keyframes move10 {
-    0% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(140px, 100px);
-    }
-    50% {
-      transform: translate(280px, 0);
-    }
-    75% {
-      transform: translate(140px, -100px);
-    }
-    100% {
-      transform: translate(0, 0);
-    }
-  }
-  @media (max-width: 768px) {
-    .shape-1 {
-      width: 100px;
-      height: 100px;
-    }
-
-    .shape-4 {
-      width: 250px;
-      height: 250px;
-    }
-
-    .shape-7 {
-      width: 130px;
-      height: 130px;
-    }
-
-    .shape-8 {
-      width: 120px;
-      height: 120px;
-    }
-
-    .shape-2 {
-      width: 150px;
-      height: 150px;
-    }
-
-    .shape-3 {
-      width: 200px;
-      height: 200px;
-    }
-
-    .shape-5 {
-      width: 180px;
-      height: 180px;
-    }
-
-    .shape-6 {
-      width: 190px;
-      height: 190px;
-    }
-
-    .shape-9 {
-      width: 150px;
-      height: 150px;
-    }
-
-    .shape-10 {
-      width: 900px;
-      height: 900px;
-    }
-  }
-
+}

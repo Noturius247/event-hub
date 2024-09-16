@@ -15,14 +15,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        media: "(prefers-color-scheme: light",
-        url: "/logo.svg",
-        href: "/logo.svg",
-      },
-      {
-        media: "(prefers-color-scheme: dark",
-        url: "/logo.svg",
-        href: "/logo.svg",
+        media: "(prefers-color-scheme",
+        url: "/logodark.svg",
+        href: "/logodark.svg",
       },
     ],
   },
