@@ -70,7 +70,7 @@ const SignInPage = () => {
 
   return (
     <div>
-      <div className="relative w-full max-w-md p-8 border border-primary bg-gray-300 bg-opacity-90 dark:bg-opacity-0">
+      <div className="relative w-full max-w-md p-8 border border-primary">
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
@@ -103,7 +103,7 @@ const SignInPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
             />
           </div>
           <div>
@@ -119,7 +119,7 @@ const SignInPage = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 bg-gray-200 border-primary focus:border-primary-foreground text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
             />
           </div>
           {error && <p className="text-red-500 text-sm">{error}</p>}
