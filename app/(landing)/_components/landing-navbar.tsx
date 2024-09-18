@@ -34,7 +34,7 @@ export const LandingNavbar = () => {
   return (
     <>
       {/* Top Bar */}
-      <div className="bg-primary text-white h-16 w-full fixed top-0 left-0 flex items-center justify-between px-8">
+      <div className="bg-[#1B4496] text-white h-16 w-full fixed top-0 left-0 flex items-center justify-between px-8">
         {/* Navbar Docked */}
         <nav className="w-full flex items-center justify-between">
           <Link href="/" className="flex items-center">
