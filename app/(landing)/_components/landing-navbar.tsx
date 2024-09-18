@@ -30,7 +30,39 @@ export const LandingNavbar = () => {
 
   return (
     <>
-      <TopBar loading={loading} user={user} />
+      {/* Top Bar */}
+      <div className="bg-primary text-white h-16 w-full fixed top-0 left-0 flex items-center justify-between px-8">
+        {/* Navbar Docked */}
+        <nav className="w-full flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <div className="relative h-24 w-24 mr-0">
+              <Image
+                priority
+                alt="Logo"
+                src="/logo.svg"
+                fill
+                className="dark:hidden object-contain"
+              />
+              <Image
+                priority
+                alt="Logo"
+                src="/logo.svg"
+                fill
+                className="hidden dark:block object-contain"
+              />
+            </div>
+            
+          </Link>
+          <div className="flex items-center gap-x-4 ml-auto">
+            <Link href={user ? "/dashboard" : "/sign-in"}>
+              <Button className="bg-primary hover-primary text-white transition-all duration-300">
+                {loading ? <Spinner /> : <p>Log in</p>}
+              </Button>
+            </Link>
+            <ModeToggle />
+          </div>
+        </nav>
+      </div>
     </>
   );
 };
