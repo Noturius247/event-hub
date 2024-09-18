@@ -79,29 +79,29 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="relative w-full max-w-md p-8 border border-primary bg-white bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg"> {/* Matched structure with Sign In page */}
+    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950  bg-opacity-50  dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">{/* Matched structure with Sign In page */}
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
 
         {/* Logo placed above the form */}
         <Link href="/">
-          <div className="w-full flex justify-center mb-6">
-            <Image src="/logodark.svg" alt="Event Hub Logo" width={150} height={40} className="object-contain" /> {/* Adjusted size to fit panel */}
+          <div className="w-full flex justify-center mb-5">
+            <Image src="/logodark.svg" alt="Event Hub Logo" width={200} height={60} className="object-contain" /> {/* Adjusted size to fit panel */}
           </div>
         </Link>
 
-        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary font-roboto">
+        <h3 className="w-full text-3xl font-normal text-center mb-2 ] *: text-primary dark:text-primary-foreground font-roboto">
           Registration Form
         </h3>
-        <p className="w-full text-s font-extralight text-center text-primary font-roboto mb-4">
+        <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
           Please fill out the form to register an account.
         </p>
 
         <form onSubmit={handleSignUp} className="space-y-6">
           <div>
-            <label htmlFor="firstName" className="text-sm font-medium block mb-2 text-primary">
+            <label htmlFor="firstName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
               First Name
             </label>
             <input
@@ -115,7 +115,7 @@ const SignUpPage = () => {
             />
           </div>
           <div>
-            <label htmlFor="lastName" className="text-sm font-medium block mb-2 text-primary">
+            <label htmlFor="lastName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
               Last Name
             </label>
             <input
@@ -129,7 +129,7 @@ const SignUpPage = () => {
             />
           </div>
           <div>
-            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary">
+            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
               Email
             </label>
             <input
@@ -143,7 +143,7 @@ const SignUpPage = () => {
             />
           </div>
           <div>
-            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary">
+            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
               Password
             </label>
             <input
@@ -156,7 +156,7 @@ const SignUpPage = () => {
             />
           </div>
           <div>
-            <label htmlFor="confirmPassword" className="text-sm font-medium block mb-2 text-primary">
+            <label htmlFor="confirmPassword" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
               Confirm Password
             </label>
             <input
@@ -176,9 +176,9 @@ const SignUpPage = () => {
         </form>
 
         <div className="flex flex-col items-center space-y-2 mt-6">
-          <p className="text-sm font-medium text-primary">
+          <p className="text-sm font-medium text-primary dark:text-primary-foreground">
             Already have an account?{" "}
-            <Link href="/sign-in" className="text-primary hover:underline">
+            <Link href="/sign-in" className="text-primary dark:text-primary-foreground hover:underline">
               Login here
             </Link>
           </p>
