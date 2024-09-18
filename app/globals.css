@@ -7,7 +7,7 @@
     /* Light Mode Colors */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
-    --tabs: 210 40% 98%;
+    --tabs: 210 0% 98%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
@@ -22,7 +22,7 @@
     --purple-hover: 270 90% 65%; /* Lighter Purple on Hover */
     --purple-foreground: 270 90% 30%; /* Darker Purple for readability */
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 0%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
@@ -31,6 +31,7 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
+    --sidebar-text: 210 40% 98%;
     
   }
 
@@ -45,7 +46,7 @@
     --popover-foreground: 210 40% 98%;
     --primary: 225 70% 35%;
     --primary-hover: 225 98% 50%;
-    --primary-foreground: 225 70% %; /* Adjusted for readability */
+    --primary-foreground: 225 70% 0%; /* Adjusted for readability */
     --secondary: 180 100% 50%; /* Cyan Secondary Color */
     --secondary-hover: 180 100% 65%; /* Lighter Cyan on Hover */
     --secondary-foreground: 180 0% 100%; /* White for readability */
@@ -62,6 +63,7 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
     --radius: 0.5rem;
+    --sidebar-text: 210 40% 98%; 
    
   }
 }
