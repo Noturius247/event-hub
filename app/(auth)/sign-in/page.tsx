@@ -53,19 +53,19 @@ const SignInPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100">
-      <div className="relative w-full max-w-md p-8 border border-primary bg-white bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">
+    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950 bg-opacity-50 dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">
         <div className="absolute top-4 right-4"><ModeToggle /></div>
 
         {/* Logo placed above the form and linked to landing page */}
         <Link href="/" passHref>
-          <div className="w-full flex justify-center mb-6 cursor-pointer">
-            <Image src="/logodark.svg" alt="Event Hub Logo" width={150} height={40} className="object-contain" />
+          <div className="w-full flex justify-center mb-2  cursor-pointer">
+            <Image src="/logodark.svg" alt="Event Hub Logo" width={300} height={0} className="object-contain" />
           </div>
         </Link>
 
-        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary font-roboto">Log in</h3>
-        <p className="w-full text-s font-extralight text-center text-primary font-roboto mb-4">
+        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary dark:text-primary-foreground font-roboto">Log in</h3>
+        <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
           Enter your registered account to access Event Hub.
         </p>
 
