@@ -1,116 +1,116 @@
-"use client";
+  "use client";
 
-import Link from "next/link";
-import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { ChevronRight } from "lucide-react";
-import Image from "next/image"; // Import Image component
+  import Link from "next/link";
+  import { useState, FormEvent } from "react";
+  import { useRouter } from "next/navigation";
+  import { signInWithEmailAndPassword } from "firebase/auth";
+  import { doc, getDoc, setDoc } from "firebase/firestore";
+  import { ChevronRight } from "lucide-react";
+  import Image from "next/image"; // Import Image component
 
-import { auth, firestore } from "@/firebase/config";
-import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/mode-toggle";
+  import { auth, firestore } from "@/firebase/config";
+  import { Button } from "@/components/ui/button";
+  import { ModeToggle } from "@/components/mode-toggle";
 
-const SignInPage = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+  const SignInPage = () => {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
 
-  const handleSignIn = async (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
+    const handleSignIn = async (event: FormEvent) => {
+      event.preventDefault();
+      setError(null);
 
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
 
-      if (user.emailVerified) {
-        const registrationData = localStorage.getItem("registrationData");
-        const { firstName = "", lastName = "" } = registrationData ? JSON.parse(registrationData) : {};
+        if (user.emailVerified) {
+          const registrationData = localStorage.getItem("registrationData");
+          const { firstName = "", lastName = "" } = registrationData ? JSON.parse(registrationData) : {};
 
-        const userDocRef = doc(firestore, "users", user.uid);
-        const userDoc = await getDoc(userDocRef);
+          const userDocRef = doc(firestore, "users", user.uid);
+          const userDoc = await getDoc(userDocRef);
 
-        if (!userDoc.exists()) {
-          await setDoc(userDocRef, { firstName, lastName, email: user.email, role: "user" });
+          if (!userDoc.exists()) {
+            await setDoc(userDocRef, { firstName, lastName, email: user.email, role: "user" });
+          }
+
+          router.push("/dashboard");
+        } else {
+          setError("Please verify your email before logging in.");
         }
-
-        router.push("/dashboard");
-      } else {
-        setError("Please verify your email before logging in.");
+      } catch (error) {
+        if (error instanceof Error) {
+          if (error.message.includes("wrong-password")) setError("Incorrect password.");
+          else if (error.message.includes("user-not-found")) setError("No account found with this email.");
+          else setError("An unknown error occurred.");
+        } else {
+          setError("An unknown error occurred.");
+        }
       }
-    } catch (error) {
-      if (error instanceof Error) {
-        if (error.message.includes("wrong-password")) setError("Incorrect password.");
-        else if (error.message.includes("user-not-found")) setError("No account found with this email.");
-        else setError("An unknown error occurred.");
-      } else {
-        setError("An unknown error occurred.");
-      }
-    }
-  };
+    };
 
-  return (
-    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
-      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950 bg-opacity-50 dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">
-        <div className="absolute top-4 right-4"><ModeToggle /></div>
+    return (
+      <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
+        <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950 bg-opacity-50 dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">
+          <div className="absolute top-4 right-4"><ModeToggle /></div>
 
-        {/* Logo placed above the form and linked to landing page */}
-        <Link href="/" passHref>
-          <div className="w-full flex justify-center mb-2  cursor-pointer">
-            <Image src="/logodark.svg" alt="Event Hub Logo" width={300} height={0} className="object-contain" />
-          </div>
-        </Link>
-
-        <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary dark:text-primary-foreground font-roboto">Log in</h3>
-        <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
-          Enter your registered account to access Event Hub.
-        </p>
-
-        <form onSubmit={handleSignIn} className="space-y-6">
-          <div>
-            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary">Email</label>
-            <input
-              type="text"
-              id="email"
-              placeholder="juandelacruz@gmail.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
-            />
-          </div>
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-          <Button type="submit" className="w-full flex justify-center">Sign In</Button>
-        </form>
-
-        <div className="flex flex-col items-center space-y-2 mt-6">
-          <p className="text-sm font-medium text-primary">
-            Don&apos;t have an account?{" "}
-            <Link href="/sign-up" className="text-primary hover:underline">Register here</Link>
-          </p>
-          <Link href="/sign-up">
-            <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
-              <ChevronRight className="h-8 w-8" />
+          {/* Logo placed above the form and linked to landing page */}
+          <Link href="/" passHref>
+            <div className="w-full flex justify-center mb-2  cursor-pointer">
+              <Image src="/logodark.svg" alt="Event Hub Logo" width={300} height={0} className="object-contain" />
             </div>
           </Link>
+
+          <h3 className="w-full text-3xl font-normal text-center mb-2 text-primary dark:text-primary-foreground font-roboto">Log in</h3>
+          <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
+            Enter your registered account to access Event Hub.
+          </p>
+
+          <form onSubmit={handleSignIn} className="space-y-6">
+            <div>
+              <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary">Email</label>
+              <input
+                type="text"
+                id="email"
+                placeholder="juandelacruz@gmail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900 dark:text-gray-300"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary">Password</label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900 dark:text-gray-300"
+              />
+            </div>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <Button type="submit" className="w-full flex justify-center">Sign In</Button>
+          </form>
+
+          <div className="flex flex-col items-center space-y-2 mt-6">
+            <p className="text-sm font-medium text-primary">
+              Don&apos;t have an account?{" "}
+              <Link href="/sign-up" className="text-primary hover:underline">Register here</Link>
+            </p>
+            <Link href="/sign-up">
+              <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
+                <ChevronRight className="h-8 w-8" />
+              </div>
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
-export default SignInPage;
+  export default SignInPage;
