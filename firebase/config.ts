@@ -13,8 +13,7 @@ const firebaseConfig = {
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
 const auth = getAuth(app);
-const firestore = getFirestore(app);
+const firestore = getFirestore(app); // This should be 
 
 export { app, auth, firestore };
