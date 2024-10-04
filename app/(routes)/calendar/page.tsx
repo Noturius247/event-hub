@@ -21,6 +21,17 @@
     startOfToday,
   } from "date-fns";
   import { Fragment, useState, useEffect } from "react";
+  import { getFirestore, collection, getDocs } from "firebase/firestore"; //new  10-02-24
+
+  //new  10-02-24
+  interface Event {
+    id: string;
+    title: string;
+    description: string;
+    date: string; // Assuming you have a date field
+    time?: string; // Optional time field
+  }
+  //new  10-02-24
 
   function classNames(...classes: string[]) {
     return classes.filter(Boolean).join(" ");
@@ -36,6 +47,7 @@
         </div>
       );
     }
+    
 
     return (
       <>
@@ -71,6 +83,41 @@
       end: endOfMonth(firstDayCurrentMonth),
     });
 
+//new  10-02-24
+const [events, setEvents] = useState<Event[]>([]); 
+const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for events
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      const firestore = getFirestore();
+      const eventCollection = collection(firestore, "event");
+      const eventSnapshot = await getDocs(eventCollection);
+      
+      // Map each document to include the id and its data 
+      //new 10-02-24
+      const eventList = eventSnapshot.docs.map(doc => {
+        const data = doc.data() as Partial<Event>;
+  
+        // Ensure required fields are present, or provide fallback values
+        return {
+          id: doc.id, // Always present
+          title: data.title || "Untitled Event", // Fallback to a default value if missing
+          description: data.description || "No description available",
+          date: data.date || "No date provided",
+          time: data.time || "All day", // Optional field
+        };
+      });
+
+      
+      setEvents(eventList); // Set the events with ids included
+      setLoadingEvents(false);
+    };
+  
+    fetchEvents();
+  }, []);
+  // new  10-02-24
+    
+
     function previousMonth() {
       let firstDayNextMonth = add(firstDayCurrentMonth, { months: -1 });
       setCurrentMonth(format(firstDayNextMonth, "MMM-yyyy"));
@@ -80,6 +127,12 @@
       let firstDayNextMonth = add(firstDayCurrentMonth, { months: 1 });
       setCurrentMonth(format(firstDayNextMonth, "MMM-yyyy"));
     }
+    //new  10-02-24
+    const filteredEvents = events.filter(
+      (event) =>
+        format(new Date(event.date), "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd")
+    );
+    //new 10-02-24
 
     return (
       <div className="pt-16">
@@ -117,11 +170,10 @@
                 <div>S</div>
               </div>
               <div className="grid grid-cols-7 mt-2 text-base md:text-lg text">
-                
                 {[...Array(startDayOfWeek)].map((_, index) => (
                   <div key={index}></div>
                 ))}
-
+  
                 {days.map((day, dayIdx) => (
                   <div key={day.toString()} className="py-5">
                     <button
@@ -129,13 +181,13 @@
                       onClick={() => setSelectedDay(day)}
                       className={classNames(
                         isToday(day)
-                        ? "bg-blue-500 text-white dark:bg-blue-700 dark:text-white" 
-                        : isSameMonth(day, firstDayCurrentMonth)
-                      ? "text-gray-900 dark:text-gray-400" 
-                      : "text-gray-400 dark:text-gray-600", 
+                          ? "bg-blue-500 text-white dark:bg-blue-700 dark:text-white"
+                          : isSameMonth(day, firstDayCurrentMonth)
+                          ? "text-gray-900 dark:text-gray-400"
+                          : "text-gray-400 dark:text-gray-600",
                         isEqual(day, selectedDay)
-                        ? "bg-blue-300 text-white dark:bg-blue-900 dark:text-white" 
-                        : "",
+                          ? "bg-blue-300 text-white dark:bg-blue-900 dark:text-white"
+                          : "",
                         "mx-auto flex h-8 w-8 items-center justify-center rounded-full"
                       )}
                     >
@@ -147,6 +199,7 @@
                 ))}
               </div>
             </div>
+  
             <section className="mt-12 md:mt-0 md:pl-14">
               <h2 className="font-semibold text-gray-900 dark:text-gray-100">
                 Schedule for{" "}
@@ -154,13 +207,43 @@
                   {format(selectedDay, "MMM dd, yyyy")}
                 </time>
               </h2>
-              <ol className="mt-4 space-y-1 text-sm leading-6 text-gray-500"></ol>
+  
+              {/* Display the formatted date below the heading */}
+              <p className="text-gray-600 dark:text-gray-400 mt-2">
+                {format(selectedDay, "eeee, MMMM do, yyyy")}
+              </p>
+  
+              {loadingEvents ? (
+                <p>Loading events...</p>
+              ) : filteredEvents.length > 0 ? (
+                <ol className="mt-4 space-y-1 text-sm leading-6 text-gray-500">
+                  {filteredEvents.map((event) => (
+                    <li key={event.id} className="flex items-start space-x-4"> 
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-gray-100">
+                          {event.title}
+                        </p>
+                        <p className="text-gray-600 dark:text-gray-400">
+                          {event.description} 
+                        </p>
+                        {event.time && (
+                          <p className="text-xs text-gray-500">Time: {event.time}</p>
+                        )}
+                        <p className="text-xs text-gray-500">Event ID: {event.id}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p>No events scheduled for this day.</p>
+              )}
             </section>
           </div>
         </div>
       </div>
     );
   };
+  
 
   function Meeting({ }) {
     return (
