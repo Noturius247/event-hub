@@ -28,8 +28,8 @@
     id: string;
     title: string;
     description: string;
-    date: string; // Assuming you have a date field
-    time?: string; // Optional time field
+    date: string;
+    time?: string; 
   }
   //new  10-02-24
 
@@ -85,7 +85,7 @@
 
 //new  10-02-24
 const [events, setEvents] = useState<Event[]>([]); 
-const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for events
+const [loadingEvents, setLoadingEvents] = useState(true);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -93,23 +93,23 @@ const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for ev
       const eventCollection = collection(firestore, "event");
       const eventSnapshot = await getDocs(eventCollection);
       
-      // Map each document to include the id and its data 
+      
       //new 10-02-24
       const eventList = eventSnapshot.docs.map(doc => {
         const data = doc.data() as Partial<Event>;
   
-        // Ensure required fields are present, or provide fallback values
+        
         return {
-          id: doc.id, // Always present
-          title: data.title || "Untitled Event", // Fallback to a default value if missing
+          id: doc.id, 
+          title: data.title || "Untitled Event", 
           description: data.description || "No description available",
           date: data.date || "No date provided",
-          time: data.time || "All day", // Optional field
+          time: data.time || "All day",
         };
       });
 
       
-      setEvents(eventList); // Set the events with ids included
+      setEvents(eventList); 
       setLoadingEvents(false);
     };
   
@@ -129,11 +129,16 @@ const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for ev
     }
     //new  10-02-24
     const filteredEvents = events.filter(
-      (event) =>
-        format(new Date(event.date), "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd")
-    );
+    (event) =>
+       format(new Date(event.date), "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd")
+    )
     //new 10-02-24
-
+    const hasEvent = (day: Date) => {
+      return events.some(
+        (event) =>
+          format(new Date(event.date), "yyyy-MM-dd") === format(day, "yyyy-MM-dd")
+      );
+    };
     return (
       <div className="pt-16">
         <div className="max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6">
@@ -186,7 +191,10 @@ const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for ev
                           ? "text-gray-900 dark:text-gray-400"
                           : "text-gray-400 dark:text-gray-600",
                         isEqual(day, selectedDay)
-                          ? "bg-blue-300 text-white dark:bg-blue-900 dark:text-white"
+                          ? "bg-blue-600 text-white dark:bg-blue-900 dark:text-white"
+                          : "",
+                          hasEvent(day) // new - red circle styling if the day has an event 10-09
+                          ? "bg-red-500 text-white"
                           : "",
                         "mx-auto flex h-8 w-8 items-center justify-center rounded-full"
                       )}
@@ -208,7 +216,7 @@ const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for ev
                 </time>
               </h2>
   
-              {/* Display the formatted date below the heading */}
+              
               <p className="text-gray-600 dark:text-gray-400 mt-2">
                 {format(selectedDay, "eeee, MMMM do, yyyy")}
               </p>
@@ -220,10 +228,10 @@ const [loadingEvents, setLoadingEvents] = useState(true);// Loading state for ev
                   {filteredEvents.map((event) => (
                     <li key={event.id} className="flex items-start space-x-4"> 
                       <div>
-                        <p className="font-medium text-gray-900 dark:text-gray-100">
+                        <p className="text-2xl font=regular mb-3 text-gray-900 dark:text-gray-100">
                           {event.title}
                         </p>
-                        <p className="text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-justify   text-gray-600 dark:text-gray-400">
                           {event.description} 
                         </p>
                         {event.time && (
