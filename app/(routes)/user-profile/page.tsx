@@ -3,14 +3,23 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes, deleteObject } from "firebase/storage";
+import Image from "next/image";
+import { FaUserCircle } from "react-icons/fa"; // Import a user icon from react-icons (or any icon library)
 
-import { auth, firestore } from "@/firebase/config";
+import { auth, firestore, storage } from "@/firebase/config";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/spinner";
 
-const DashboardPage = () => {
-  const [userName, setUserName] = useState<string | null>(null);
+const ProfilePage = () => {
+  const [userData, setUserData] = useState<any | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const router = useRouter();
 
@@ -19,8 +28,15 @@ const DashboardPage = () => {
       if (user) {
         const userDoc = await getDoc(doc(firestore, "users", user.uid));
         if (userDoc.exists()) {
-          const userData = userDoc.data();
-          setUserName(`${userData.firstName} ${userData.lastName}`);
+          const data = userDoc.data();
+          setUserData(data);
+          setFirstName(data.firstName);
+          setLastName(data.lastName);
+          
+          // Set profileImage as uploadphoto field from Firestore
+          if (data.uploadphoto) {
+            setProfileImage(data.uploadphoto); // Set the profile picture from Firestore
+          }
         }
       } else {
         router.push("/sign-in");
@@ -28,9 +44,54 @@ const DashboardPage = () => {
       setLoading(false);
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, [router]);
+
+  const handleSave = async () => {
+    if (auth.currentUser) {
+      const userRef = doc(firestore, "users", auth.currentUser.uid);
+      await updateDoc(userRef, { firstName, lastName });
+      setEditing(false);
+    }
+  };
+
+  const handleProfileImageUpload = async (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+    const storageRef = ref(storage, `profileImages/${auth.currentUser?.uid}`);
+    try {
+      // Upload the file to Firebase Storage
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      setProfileImage(downloadURL); // Set the state to display the uploaded image
+
+      // Update the Firestore document with the new profile picture URL
+      const userRef = doc(firestore, "users", auth.currentUser!.uid);
+      await updateDoc(userRef, { uploadphoto: downloadURL });
+
+    } catch (error) {
+      console.error("Error uploading image:", error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleProfileImageDelete = async () => {
+    const storageRef = ref(storage, `profileImages/${auth.currentUser?.uid}`);
+    try {
+      await deleteObject(storageRef);
+      setProfileImage(null);
+
+      // Remove the profile picture URL from Firestore
+      const userRef = doc(firestore, "users", auth.currentUser!.uid);
+      await updateDoc(userRef, { uploadphoto: "" });
+
+    } catch (error) {
+      console.error("Error deleting image:", error);
+    }
+  };
 
   if (loading) {
     return (
@@ -41,16 +102,108 @@ const DashboardPage = () => {
   }
 
   return (
-    <div>
-      <main className="flex flex-col items-center justify-center flex-grow mt-10">
-        {userName && (
-          <h1 className="text-4xl font-bold mb-6 ml-10">
-            Welcome, {userName}!
-          </h1>
+    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950 rounded-lg shadow-lg backdrop-blur-lg">
+        <div className="w-full flex justify-center mb-5">
+          {profileImage ? (
+            <Image
+              src={profileImage}
+              alt="Profile Picture"
+              width={100}
+              height={100}
+              className="rounded-full object-cover"
+            />
+          ) : (
+            <FaUserCircle size={100} color="#888888" /> // Display user icon if no profile picture
+          )}
+        </div>
+
+        <div className="mb-4 text-center">
+          <label htmlFor="profileImageUpload" className="sr-only">
+            Upload Profile Image
+          </label>
+          <input
+            type="file"
+            id="profileImageUpload"
+            accept="image/*" // Allows all image types (jpg, png, gif, etc.)
+            onChange={handleProfileImageUpload}
+            disabled={uploading}
+            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white"
+            title="Upload your profile picture"
+          />
+          {uploading && <p className="text-sm text-primary">Uploading...</p>}
+          {profileImage && (
+            <button
+              onClick={handleProfileImageDelete}
+              className="mt-2 text-sm text-red-500"
+            >
+              Delete Photo
+            </button>
+          )}
+        </div>
+
+        <h3 className="text-3xl font-semibold text-center text-primary dark:text-primary-foreground mb-4">
+          Profile
+        </h3>
+
+        {editing ? (
+          <form className="space-y-6">
+            <div>
+              <label
+                htmlFor="firstName"
+                className="block mb-2 text-sm font-medium text-primary dark:text-primary-foreground"
+              >
+                First Name
+              </label>
+              <input
+                type="text"
+                id="firstName"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-foreground"
+                placeholder="Enter your first name" // Accessibility: Add placeholder
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="lastName"
+                className="block mb-2 text-sm font-medium text-primary dark:text-primary-foreground"
+              >
+                Last Name
+              </label>
+              <input
+                type="text"
+                id="lastName"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-foreground"
+                placeholder="Enter your last name" // Accessibility: Add placeholder
+              />
+            </div>
+
+            <Button onClick={handleSave} className="w-full bg-primary text-white">
+              Save Changes
+            </Button>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-center text-lg font-medium text-primary dark:text-primary-foreground">
+              {userData?.firstName} {userData?.lastName}
+            </p>
+            <p className="text-center text-sm text-primary dark:text-primary-foreground">
+              {auth.currentUser?.email}
+            </p>
+            <Button
+              onClick={() => setEditing(true)}
+              className="w-full bg-primary text-white"
+            >
+              Edit Profile
+            </Button>
+          </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };
 
-export default DashboardPage;
+export default ProfilePage;
