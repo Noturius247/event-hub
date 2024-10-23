@@ -2,26 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { Car } from "lucide-react";
+import { onAuthStateChanged } from "firebase/auth";
 
-import { auth, firestore } from "@/firebase/config";
+import { auth } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
-import { Heading } from "@/app/(routes)/_components/heading";
 
-const MyVehiclesPage = () => {
+const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
-
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const userDoc = await getDoc(doc(firestore, "users", user.uid));
-        if (userDoc.exists()) {
-        }
-      } else {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user) {
         router.push("/sign-in");
       }
       setLoading(false);
@@ -33,23 +25,19 @@ const MyVehiclesPage = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center absolute inset-y-0 h-full w-full bg-background/80 z-50 md:pr-56">
+      <div className="flex items-center justify-center absolute inset-y-0 h-full w-full bg-background/80 z-50">
         <Spinner size="lg" />
       </div>
     );
   }
 
+  // Blank dashboard content area
   return (
-    <div>
-      <div className="flex items-center gap-x-3 mr-auto pl-4">
-        <Car className="w-10 h-10 text-primary" />
-        <div>
-          <Heading title="My Vehicles" description="View your cars." />
-        </div>
-      </div>
-      <div className="px-4 lg:px-8 space-y-4 pt-4"></div>
+    <div className="p-4">
+      <h1 className="text-2xl font-bold">Dashboard</h1>
+      {/* Additional dashboard content can go here */}
     </div>
   );
 };
 
-export default MyVehiclesPage;
+export default DashboardPage;
