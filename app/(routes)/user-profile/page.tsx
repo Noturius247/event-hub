@@ -19,7 +19,7 @@ const ProfilePage = () => {
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(true);
   const [profileImage, setProfileImage] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null); // New state to show selected image
 
   const router = useRouter();
 
@@ -59,7 +59,9 @@ const ProfilePage = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    setUploading(true);
+    // Show the selected image immediately
+    setSelectedImage(URL.createObjectURL(file));
+
     const storageRef = ref(storage, `profileImages/${auth.currentUser?.uid}`);
     try {
       // Upload the file to Firebase Storage
@@ -73,8 +75,6 @@ const ProfilePage = () => {
 
     } catch (error) {
       console.error("Error uploading image:", error);
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -105,46 +105,60 @@ const ProfilePage = () => {
     <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
       <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950 rounded-lg shadow-lg backdrop-blur-lg">
         <div className="w-full flex justify-center mb-5">
-          {profileImage ? (
+          {selectedImage ? (
             <Image
-              src={profileImage}
-              alt="Profile Picture"
+              src={selectedImage}
+              alt="Selected Profile Picture"
               width={100}
               height={100}
               className="rounded-full object-cover"
             />
+          ) : profileImage ? (
+            <div className="relative">
+              <Image
+                src={profileImage}
+                alt="Profile Picture"
+                width={100}
+                height={100}
+                className="rounded-full object-cover"
+              />
+              {/* Add delete button next to or below the profile image */}
+              <button
+                onClick={handleProfileImageDelete}
+                className="mt-2 text-sm text-red-500 absolute right-0 top-0"
+              >
+                Delete Photo
+              </button>
+            </div>
           ) : (
             <FaUserCircle size={100} color="#888888" /> // Display user icon if no profile picture
           )}
         </div>
 
         <div className="mb-4 text-center">
-          <label htmlFor="profileImageUpload" className="sr-only">
-            Upload Profile Image
-          </label>
-          <input
-            type="file"
-            id="profileImageUpload"
-            accept="image/*" // Allows all image types (jpg, png, gif, etc.)
-            onChange={handleProfileImageUpload}
-            disabled={uploading}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white"
-            title="Upload your profile picture"
-          />
-          {uploading && <p className="text-sm text-primary">Uploading...</p>}
-          {profileImage && (
+          {profileImage ? (
             <button
               onClick={handleProfileImageDelete}
-              className="mt-2 text-sm text-red-500"
+              className="text-sm text-red-500"
             >
               Delete Photo
             </button>
+          ) : (
+            <>
+              <label htmlFor="profileImageUpload" className="sr-only">
+                Upload Profile Image
+              </label>
+              <input
+                type="file"
+                id="profileImageUpload"
+                accept="image/*" // Allows all image types (jpg, png, gif, etc.)
+                onChange={handleProfileImageUpload}
+                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white"
+                title="Upload your profile picture"
+              />
+            </>
           )}
         </div>
-
-        <h3 className="text-3xl font-semibold text-center text-primary dark:text-primary-foreground mb-4">
-          Profile
-        </h3>
 
         {editing ? (
           <form className="space-y-6">
