@@ -2,7 +2,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getDatabase } from "firebase/database"; // Import Firebase Database
+import { getDatabase } from "firebase/database"; // Import Firebase Realtime Database
 import { getStorage } from "firebase/storage"; // Import Firebase Storage
 
 // Firebase configuration
@@ -14,7 +14,7 @@ const firebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
-  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL // Include database URL
+  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL, // Configured for Realtime Database
 };
 
 // Initialize Firebase app
