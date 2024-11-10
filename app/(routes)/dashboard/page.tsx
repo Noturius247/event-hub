@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { Car } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 
 import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
@@ -42,9 +42,9 @@ const MyVehiclesPage = () => {
   return (
     <div>
       <div className="flex items-center gap-x-3 mr-auto pl-4">
-        <Car className="w-10 h-10 text-primary" />
+        <LayoutDashboard className="w-10 h-10 text-primary" />
         <div>
-          <Heading title="My Vehicles" description="View your cars." />
+          <Heading title="Dashboard " description="Recent and Upcoming Events." />
         </div>
       </div>
       <div className="px-4 lg:px-8 space-y-4 pt-4"></div>
