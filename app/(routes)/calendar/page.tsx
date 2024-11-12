@@ -127,17 +127,14 @@ const CalendarComponent = () => {
     fetchEvents();
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Spinner size="lg" />
-      </div>
-    );
-  }
-
   return (
-    <div className="pt-16">
-      <div className="max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6">
+    <div className="pt-16 relative">
+      {(loading || loadingEvents) && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
+          <Spinner size="lg" />
+        </div>
+      )}
+      <div className={`${loading || loadingEvents ? "blur-sm" : ""} max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6`}>
         <div className="md:grid md:grid-cols-2 md:divide-x md:divide-gray-200">
           <div className="md:pr-14">
             <div className="flex items-center">
@@ -241,11 +238,7 @@ const CalendarComponent = () => {
                 </button>
               </div>
             )}
-            {loadingEvents ? (
-              <div className="flex items-center justify-center">
-                <Spinner size="default" />
-              </div>
-            ) : events.length > 0 ? (
+            {events.length > 0 ? (
               <ul className="space-y-4 mt-4">
                 {events
                   .filter(event => format(new Date(event.date), "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd"))
