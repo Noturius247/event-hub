@@ -17,7 +17,15 @@ import {
   startOfToday,
 } from "date-fns";
 import { useState, useEffect } from "react";
-import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+} from "firebase/firestore";
 
 interface Event {
   id: string;
@@ -52,7 +60,7 @@ const CalendarComponent = () => {
       const firestore = getFirestore();
       const eventCollection = collection(firestore, "event");
       const eventSnapshot = await getDocs(eventCollection);
-      const eventList = eventSnapshot.docs.map(doc => {
+      const eventList = eventSnapshot.docs.map((doc) => {
         const data = doc.data() as Partial<Event>;
         return {
           id: doc.id,
@@ -159,11 +167,9 @@ const CalendarComponent = () => {
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => <div key={day}>{day}</div>)}
             </div>
             <div className="grid grid-cols-7 gap-1">
-              {/* Blank cells for alignment */}
               {Array.from({ length: startDayOffset }).map((_, index) => (
                 <div key={`blank-${index}`} className="py-2" />
               ))}
-              {/* Dates of the current month */}
               {days.map((day, index) => (
                 <button
                   key={index}
