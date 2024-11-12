@@ -1,20 +1,46 @@
 "use client";
 
+// Imports
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation"; // Ensure you're importing the correct router
 import { onAuthStateChanged } from "firebase/auth";
+import { LayoutDashboard } from "lucide-react";
 import { Bar, Line, Pie } from "react-chartjs-2";
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement } from "chart.js";
-
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  PointElement,
+  LineElement,
+} from "chart.js";
 import { auth } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
+import { Heading } from "@/app/(routes)/_components/heading";
 
-// Register required Chart.js components
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement);
+// Register Chart.js components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  PointElement,
+  LineElement
+);
 
-// Helper function to get CSS variables dynamically
+// Helper function for CSS variables
 const getCSSVariable = (variable: string): string => {
-  return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  if (typeof window === "undefined") return ""; // Ensure safe access in SSR
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(variable)
+    .trim();
 };
 
 const DashboardPage = () => {
@@ -22,14 +48,17 @@ const DashboardPage = () => {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        router.push("/sign-in");
-      }
-      setLoading(false);
-    });
+    if (typeof window !== "undefined") { // Ensure we're in a client-side environment
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          router.push("/sign-in");
+        } else {
+          setLoading(false);
+        }
+      });
 
-    return () => unsubscribe();
+      return () => unsubscribe();
+    }
   }, [router]);
 
   if (loading) {
@@ -40,23 +69,24 @@ const DashboardPage = () => {
     );
   }
 
-  // Dynamically retrieve CSS variables for colors
-  const primaryColor = getCSSVariable("--primary");
-  const primaryHoverColor = getCSSVariable("--primary-hover");
-  const secondaryColor = getCSSVariable("--secondary");
-  const secondaryHoverColor = getCSSVariable("--secondary-hover");
-  const purpleColor = getCSSVariable("--purple");
-  const purpleHoverColor = getCSSVariable("--purple-hover");
+  // CSS variables
+  const primaryColor = getCSSVariable("--primary") || "#3182CE";
+  const primaryHoverColor = getCSSVariable("--primary-hover") || "#2B6CB0";
+  const secondaryColor = getCSSVariable("--secondary") || "#48BB78";
+  const secondaryHoverColor = getCSSVariable("--secondary-hover") || "#38A169";
+  const purpleColor = getCSSVariable("--purple") || "#805AD5";
+  const purpleHoverColor = getCSSVariable("--purple-hover") || "#6B46C1";
 
-  // Sample data for charts
+  // Chart data configurations
   const barData = {
     labels: ["January", "February", "March", "April", "May", "June", "July"],
     datasets: [
       {
         label: "Monthly Sales",
         data: [300, 500, 400, 600, 700, 800, 900],
-        backgroundColor: primaryColor, // Use dynamically extracted primary color
-        borderColor: primaryHoverColor, // Use hover color for the border
+        backgroundColor: primaryColor,
+        borderColor: primaryHoverColor,
+        borderWidth: 1,
       },
     ],
   };
@@ -67,8 +97,8 @@ const DashboardPage = () => {
       {
         label: "Revenue Growth",
         data: [200, 400, 600, 800, 1000, 1200, 1400],
-        borderColor: secondaryColor, // Use secondary color
-        backgroundColor: secondaryHoverColor, // Fill color with hover state
+        borderColor: secondaryColor,
+        backgroundColor: secondaryHoverColor,
         fill: true,
       },
     ],
@@ -80,33 +110,30 @@ const DashboardPage = () => {
       {
         label: "Product Distribution",
         data: [300, 200, 100],
-        backgroundColor: [primaryColor, secondaryColor, purpleColor], // Use primary, secondary, and purple colors
-        borderColor: [primaryHoverColor, secondaryHoverColor, purpleHoverColor], // Hover states for the border
+        backgroundColor: [primaryColor, secondaryColor, purpleColor],
+        borderColor: [primaryHoverColor, secondaryHoverColor, purpleHoverColor],
+        borderWidth: 1,
       },
     ],
   };
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Bar Chart */}
-        <div className="shadow-lg rounded-lg p-4">
-          <h2 className="text-lg font-semibold mb-2">Monthly Sales</h2>
-          <Bar data={barData} />
-        </div>
-
-        {/* Line Chart */}
-        <div className="shadow-lg rounded-lg p-4">
-          <h2 className="text-lg font-semibold mb-2">Revenue Growth</h2>
-          <Line data={lineData} />
-        </div>
-
-        {/* Pie Chart */}
-        <div className="shadow-lg rounded-lg p-4">
-          <h2 className="text-lg font-semibold mb-2">Product Distribution</h2>
-          <Pie data={pieData} />
+    <div>
+      <div className="flex items-center gap-x-3 mr-auto pl-4">
+        <LayoutDashboard className="w-10 h-10 text-primary" />
+        <Heading title="Dashboard" description="Recent and Upcoming Events." />
+      </div>
+      <div className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="shadow-lg rounded-lg p-4">
+            <Bar data={barData} options={{ maintainAspectRatio: false }} />
+          </div>
+          <div className="shadow-lg rounded-lg p-4">
+            <Line data={lineData} options={{ maintainAspectRatio: false }} />
+          </div>
+          <div className="shadow-lg rounded-lg p-4">
+            <Pie data={pieData} options={{ maintainAspectRatio: false }} />
+          </div>
         </div>
       </div>
     </div>
