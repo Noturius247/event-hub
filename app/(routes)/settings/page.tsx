@@ -405,7 +405,7 @@ const SettingsPage = () => {
                         type="password"
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
-                        required
+                        
                         className="border-2 outline-none sm:text-sm rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 bg-gray-200 border-primary placeholder-gray-400 text-gray-900"
                         placeholder="Enter current password"
                         aria-label="Enter current password"
