@@ -97,7 +97,6 @@ const CalendarComponent = () => {
           title: data.title || "Untitled Event",
           description: data.description || "No description available",
           date: data.date || "No date provided",
-          time: data.time || "",
         };
       });
 
@@ -264,14 +263,13 @@ const CalendarComponent = () => {
                       <p className="text-gray-400 dark:text-gray-500 text-sm">
                         {event.time}
                       </p>
-                      {event.title === "Founder's Day" && (
+                      {["Founder's Day", "Civil Engineering Acquaintance Party"].includes(event.title) && (
                         <button
                           onClick={() => handleJoinEvent(event.id)}
-                          className="mt-5 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                        >
-                          Join Now
+                         className="mt-5 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"  >
+                             Join Now
                         </button>
-                      )}
+                    )}
                     </div>
                   </li>
                 ))}
