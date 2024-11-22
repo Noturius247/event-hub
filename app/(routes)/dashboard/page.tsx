@@ -2,12 +2,23 @@
 
 // Imports
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { Car } from "lucide-react";
-
-import { auth, firestore } from "@/firebase/config";
+import { useRouter } from "next/navigation"; // Ensure you're importing the correct router
+import { onAuthStateChanged } from "firebase/auth";
+import { LayoutDashboard } from "lucide-react";
+import { Bar, Line, Pie } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  PointElement,
+  LineElement,
+} from "chart.js";
+import { auth } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
 import { Heading } from "@/app/(routes)/_components/heading";
 
@@ -109,9 +120,20 @@ const DashboardPage = () => {
   return (
     <div>
       <div className="flex items-center gap-x-3 mr-auto pl-4">
-        <Car className="w-10 h-10 text-primary" />
-        <div>
-          <Heading title="My Vehicles" description="View your cars." />
+        <LayoutDashboard className="w-10 h-10 text-primary" />
+        <Heading title="Dashboard" description="Recent and Upcoming Events." />
+      </div>
+      <div className="p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="shadow-lg rounded-lg p-4">
+            <Bar data={barData} options={{ maintainAspectRatio: false }} />
+          </div>
+          <div className="shadow-lg rounded-lg p-4">
+            <Line data={lineData} options={{ maintainAspectRatio: false }} />
+          </div>
+          <div className="shadow-lg rounded-lg p-4">
+            <Pie data={pieData} options={{ maintainAspectRatio: false }} />
+          </div>
         </div>
       </div>
     </div>
