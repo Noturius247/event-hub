@@ -395,22 +395,4 @@
     width: 900px;
     height: 900px;
   }
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .calendar-transition {
-    transition: opacity 0.4s ease-in-out;
-  }
-  
-  .calendar-hidden {
-    opacity: 0;
-  }
-  
-  .calendar-visible {
-    opacity: 1;
-  }
-  
 }
