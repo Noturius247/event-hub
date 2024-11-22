@@ -111,7 +111,7 @@ const SignUpPage = () => {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900 dark:text-gray-300"
             />
           </div>
           <div>
@@ -125,7 +125,7 @@ const SignUpPage = () => {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900 dark:text-gray-300"
             />
           </div>
           <div>
@@ -139,7 +139,7 @@ const SignUpPage = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900 dark:text-gray-300"
             />
           </div>
           <div>
@@ -152,7 +152,7 @@ const SignUpPage = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900 dark:text-gray-300"
             />
           </div>
           <div>
@@ -165,7 +165,7 @@ const SignUpPage = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900 dark:text-gray-300"
             />
           </div>
           {error && <p className="text-red-500 text-sm">{error}</p>}

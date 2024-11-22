@@ -1,8 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getDatabase } from "firebase/database";
-import { getStorage } from "firebase/storage"; // Import Firebase Storage
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -12,7 +10,6 @@ const firebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
-  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
 };
 
 // Initialize Firebase only if it hasn't been initialized yet
@@ -21,8 +18,5 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 // Get instances for Firebase services
 const auth = getAuth(app);
 const firestore = getFirestore(app);
-const database = getDatabase(app);
-const storage = getStorage(app); // Initialize Firebase Storage
 
-// Export the initialized services
-export { app, auth, firestore, database, storage };
+export { app, auth, firestore };
