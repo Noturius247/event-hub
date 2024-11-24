@@ -1,434 +1,196 @@
 "use client";
 
-import { CalendarDays, PlusCircle } from "lucide-react";
-import { Heading } from "@/app/(routes)/_components/heading";
-import useAuthState from "@/hooks/useAuthState";
-
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
+import Link from "next/link";
+import { useState, FormEvent } from "react";
 import {
-  add,
-  eachDayOfInterval,
-  endOfMonth,
-  format,
-  getDay,
-  isEqual,
-  isToday,
-  parse,
-  startOfToday,
-} from "date-fns";
-import { useState, useEffect } from "react";
-import {
-  getFirestore,
-  collection,
-  getDocs,
-  getDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  Timestamp,
-} from "firebase/firestore";
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+} from "firebase/auth";
+import { ChevronLeft } from "lucide-react";
+import Image from "next/image"; // Import Image component
 
-interface Event {
-  id: string;
-  title: string;
-  description: string;
-  date: string;
-  time?: string;
-}
+import { auth } from "@/firebase/config";
+import { Button } from "@/components/ui/button";
+import { ModeToggle } from "@/components/mode-toggle";
 
-const CalendarComponent = () => {
-  const { userData, loading } = useAuthState();
-  const [selectedDay, setSelectedDay] = useState(startOfToday());
-  const [currentMonth, setCurrentMonth] = useState(format(startOfToday(), "MMMM yyyy"));
-  const firstDayCurrentMonth = parse(currentMonth, "MMMM yyyy", new Date());
-  const days = eachDayOfInterval({
-    start: firstDayCurrentMonth,
-    end: endOfMonth(firstDayCurrentMonth),
-  });
-  const [events, setEvents] = useState<Event[]>([]);
-  const [loadingEvents, setLoadingEvents] = useState(true);
-  const [showAddEventForm, setShowAddEventForm] = useState(false);
-  const [newEvent, setNewEvent] = useState({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") });
-  const [editEventId, setEditEventId] = useState<string | null>(null);
-  const [updatedEvent, setUpdatedEvent] = useState({ title: "", description: "", time: "", date: "" });
+const SignUpPage = () => {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
-  const [showModal, setShowModal] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const handleSignUp = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setMessage(null);
 
-  const startDayOffset = getDay(firstDayCurrentMonth);
-
-  const fetchEvents = async () => {
-    try {
-      const firestore = getFirestore();
-      const eventCollection = collection(firestore, "event");
-      const eventSnapshot = await getDocs(eventCollection);
-      const eventList = eventSnapshot.docs.map((doc) => {
-        const data = doc.data() as Partial<Event>;
-        return {
-          id: doc.id,
-          title: data.title || "Untitled Event",
-          description: data.description || "No description available",
-          date: data.date || "No date provided",
-          time: data.time || "All day",
-        };
-      });
-      setEvents(eventList);
-    } catch (error) {
-      console.error("Error fetching events: ", error);
-    } finally {
-      setLoadingEvents(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchEvents();
-  }, [currentMonth]);
-
-  const createEvent = async () => {
-    const firestore = getFirestore();
-    const eventCollection = collection(firestore, "event");
-    await addDoc(eventCollection, newEvent);
-    setShowAddEventForm(false);
-    setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") }); // Clear form fields
-    fetchEvents();
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setNewEvent((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleUpdateChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setUpdatedEvent((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const startEditEvent = (event: Event) => {
-    setEditEventId(event.id);
-    setUpdatedEvent({
-      title: event.title,
-      description: event.description,
-      date: event.date,
-      time: event.time || "",
-    });
-  };
-
-  const addEventToHistory = async (eventId: string, eventTitle: string, userId: string) => {
-    const firestore = getFirestore();
-    const eventHistoryRef = collection(firestore, "eventHistory");
-
-    try {
-      await addDoc(eventHistoryRef, {
-        eventId: eventId,
-        eventTitle: eventTitle,
-        userId: userId,
-      });
-      console.log("Event added to history");
-    } catch (error) {
-      console.error("Error adding document: ", error);
-    }
-  };
-
-  const saveUpdatedEvent = async (id: string) => {
-    const firestore = getFirestore();
-    const eventDoc = doc(firestore, "event", id);
-    await updateDoc(eventDoc, updatedEvent);
-    setEditEventId(null);
-    fetchEvents();
-  };
-
-  const deleteEvent = async (id: string) => {
-    const firestore = getFirestore();
-    const eventDoc = doc(firestore, "event", id);
-    await deleteDoc(eventDoc);
-    fetchEvents();
-  };
-
-  const previousMonth = () => {
-    const newMonth = add(firstDayCurrentMonth, { months: -1 });
-    setCurrentMonth(format(newMonth, "MMMM yyyy"));
-  };
-
-  const nextMonth = () => {
-    const newMonth = add(firstDayCurrentMonth, { months: 1 });
-    setCurrentMonth(format(newMonth, "MMMM yyyy"));
-  };
-
-  const handleJoinEvent = (eventId: string) => {
-    console.log("Selected Event ID: ", eventId);  // Debugging log
-    setSelectedEventId(eventId);
-    setShowModal(true);
-  };
-
-  const handleConfirm = async () => {
-    // Ensure user is authenticated before proceeding
-    if (!userData?.uid) {
-      console.log("User is not authenticated!");
-      return;
-    }
-
-    // Ensure selectedEventId is not null before fetching the event
-    if (!selectedEventId) {
-      console.log("No event selected.");
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
       return;
     }
 
     try {
-      const firestore = getFirestore();
-      const eventDoc = doc(firestore, "event", selectedEventId);
-      const eventSnapshot = await getDoc(eventDoc);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const user = userCredential.user;
 
-      if (!eventSnapshot.exists()) {
-        console.error("Event not found in Firestore:", selectedEventId);
-        return;
-      }
+      await sendEmailVerification(user);
 
-      const eventData = eventSnapshot.data();
-      if (!eventData) {
-        console.error("Event data is empty or malformed:", eventSnapshot);
-        return;
-      }
+      // Temporarily store user data in local storage
+      localStorage.setItem(
+        "registrationData",
+        JSON.stringify({
+          firstName,
+          lastName,
+          email,
+        })
+      );
 
-      console.log("Event data retrieved successfully:", eventData);
+      setMessage(
+        "Registration successful! Please check your email for verification."
+      );
 
-      // Perform additional actions related to the event if needed
+      // Clear form fields
+      setFirstName("");
+      setLastName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
     } catch (error) {
       if (error instanceof Error) {
-        console.error("Failed to interact with Firestore:", error.message);
+        // Provide more specific error messages
+        if (error.message.includes("email-already-in-use")) {
+          setError("Email is already in use.");
+        } else if (error.message.includes("weak-password")) {
+          setError("Password should be at least 6 characters.");
+        } else {
+          setError("An error occurred: " + error.message);
+        }
       } else {
-        console.error("An unknown error occurred:", error);
+        setError("An unknown error occurred.");
       }
     }
-  };
-
-  const handleCancel = () => {
-    setShowModal(false);
-    console.log("Modal closed and event history added.");
-    setSelectedEventId(null);
   };
 
   return (
-    <div className="pt-16">
-      <div className="max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6">
-        <div className="md:grid md:grid-cols-2 md:divide-x md:divide-gray-200">
-          <div className="md:pr-14">
-            <div className="flex items-center gap-x-3 mr-auto pl-4">
-              <CalendarDays className="w-20 h-20 text-primary" />
-              <Heading title="Calendar" description="CIT-U's Event Calendar for School Year 2024-2025" />
-              <div className="items-center ml-4 text-lg font-bold text-primary">{currentMonth}</div>
-            </div>
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={previousMonth}
-                className="-my-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
-              >
-                <span className="sr-only">Previous month</span>
-                <ChevronLeftIcon className="w-5 h-5" aria-hidden="true" />
-              </button>
-              <button
-                onClick={nextMonth}
-                type="button"
-                className="-my-1.5 -mr-1.5 ml-2 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
-              >
-                <span className="sr-only">Next month</span>
-                <ChevronRightIcon className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="grid grid-cols-7 gap-5 mb-5 mt-5 text-xs leading-6 text-center text-gray-500">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => <div key={day}>{day}</div>)}
-            </div>
-            <div className="grid grid-cols-7 gap-5">
-              {Array.from({ length: startDayOffset }).map((_, index) => (
-                <div key={`blank-${index}`} className="py-2" />
-              ))}
-              {days.map((day, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedDay(day)}
-                  className={`py-2 rounded-full ${isToday(day) ? "text-white bg-blue-500" : "text-gray-00"} ${isEqual(day, selectedDay) ? "ring-2 ring-blue-500" : ""}`}
-                  aria-label={`Select ${format(day, "MMMM do, yyyy")}`}
-                >
-                  {format(day, "d")}
-                </button>
-              ))}
-            </div>
+    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
+      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950  bg-opacity-50  dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">{/* Matched structure with Sign In page */}
+        <div className="absolute top-4 right-4">
+          <ModeToggle />
+        </div>
+
+        {/* Logo placed above the form */}
+        <Link href="/">
+          <div className="w-full flex justify-center mb-5">
+            <Image src="/logodark.svg" alt="Event Hub Logo" width={200} height={60} className="object-contain" /> {/* Adjusted size to fit panel */}
           </div>
-          <div className="md:pl-14">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold dark:text-gray-300 text-gray-900 ">Events on {format(selectedDay, "MMMM do yyyy")}</h2>
-              <PlusCircle
-                className="w-6 h-6 text-primary cursor-pointer"
-                onClick={() => setShowAddEventForm(!showAddEventForm)}
-              />
-            </div>
-            {showAddEventForm && (
-              <div className="p-4 mt-4 bg-gray-100 dark:bg-gray-700 rounded shadow">
-                <h3 className="text-lg font-semibold">Add New Event</h3>
-                <label htmlFor="title" className="block mt-2">Event Title</label>
-                <input
-                  type="text"
-                  id="title"
-                  name="title"
-                  placeholder="Enter event title"
-                  value={newEvent.title}
-                  onChange={handleInputChange}
-                  className="w-full p-2 mt-1 mb-4 border rounded"
-                />
-                <label htmlFor="description" className="block mt-2">Event Description</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  placeholder="Enter event description"
-                  value={newEvent.description}
-                  onChange={handleInputChange}
-                  className="w-full p-2 mt-1 mb-4 border rounded"
-                />
-                <label htmlFor="date" className="block mt-2">Event Date</label>
-                <input
-                  type="date"
-                  id="date"
-                  name="date"
-                  value={newEvent.date}
-                  onChange={handleInputChange}
-                  className="w-full p-2 mt-1 border rounded"
-                />
-                <label htmlFor="time" className="block mt-2">Event Time</label>
-                <input
-                  type="text"
-                  id="time"
-                  name="time"
-                  placeholder="Enter event time (optional)"
-                  value={newEvent.time}
-                  onChange={handleInputChange}
-                  className="w-full p-2 mt-1 border rounded"
-                />
-                <button
-                  onClick={createEvent}
-                  className="px-3 py-1 mt-4 text-white bg-blue-500 rounded hover:bg-blue-600"
-                >
-                  Add Event
-                </button>
-              </div>
-            )}
-            {events.length > 0 ? (
-              <ul className="space-y-4 mt-4">
-                {events
-                  .filter(event => {
-                    const eventDate = new Date(event.date);
-                    return !isNaN(eventDate.getTime()) && format(eventDate, "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd");
-                  })
-                  .map(event => (
-                    <li key={event.id} className="p-2 rounded-lg shadow">
-                      {editEventId === event.id ? (
-                        <div>
-                          <label htmlFor="title" className="block mt-2 text-3xl ">Title</label>
-                          <input
-                            type="text"
-                            id="title"
-                            name="title"
-                            value={updatedEvent.title}
-                            onChange={handleUpdateChange}
-                            className="w-full p-2 mt-1 mb-5 border rounded"
-                          />
-                          <label htmlFor="description" className="block mt-2">Description</label>
-                          <textarea
-                            id="description"
-                            name="description"
-                            value={updatedEvent.description}
-                            onChange={handleUpdateChange}
-                            className="w-full p-2 mt-1 border rounded"
-                          />
-                          <label htmlFor="date" className="block mt-2">Date</label>
-                          <input
-                            type="date"
-                            id="date"
-                            name="date"
-                            value={updatedEvent.date}
-                            onChange={handleUpdateChange}
-                            className="w-full p-2 mt-1 border rounded"
-                          />
-                          <label htmlFor="time" className="block mt-2">Time</label>
-                          <input
-                            type="text"
-                            id="time"
-                            name="time"
-                            value={updatedEvent.time}
-                            onChange={handleUpdateChange}
-                            className="w-full p-2 mt-1 border rounded"
-                          />
-                          <button
-                            onClick={() => saveUpdatedEvent(event.id)}
-                            className="px-3 py-1 mt-4 text-white bg-blue-500 rounded hover:bg-blue-600"
-                          >
-                            Save
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <h3 className="text-lg font-semibold text-primary">{event.title}</h3>
-                          <p className="text-sm">{event.description}</p>
-                          <button
-                            onClick={() => startEditEvent(event)}
-                            className="px-3 py-1 border mt-5 border-gray-400 rounded hover:bg-gray-200 mr-2"
-                          >
-                            Update
-                          </button>
-                          <button
-                            onClick={() => deleteEvent(event.id)}
-                            className="px-3 py-1 border border-red-400 text-red-600 rounded hover:bg-red-100"
-                          >
-                            Delete
-                          </button>
-                          {["Founder's Day", "Civil Engineering Acquaintance Party"].includes(event.title.trim()) && (
-                            <div className="mt-3">
-                              <button
-                                onClick={() => handleJoinEvent(event.id)}
-                                className="mt-3 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                              >
-                                Join Now
-                              </button>
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            ) : (
-              <p>No events scheduled for this day.</p>
-            )}
+        </Link>
+
+        <h3 className="w-full text-3xl font-normal text-center mb-2 ] *: text-primary dark:text-primary-foreground font-roboto">
+          Registration Form
+        </h3>
+        <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
+          Please fill out the form to register an account.
+        </p>
+
+        <form onSubmit={handleSignUp} className="space-y-6">
+          <div>
+            <label htmlFor="firstName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
+              First Name
+            </label>
+            <input
+              type="text"
+              id="firstName"
+              placeholder="Juan"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              required
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+            />
           </div>
+          <div>
+            <label htmlFor="lastName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
+              Last Name
+            </label>
+            <input
+              type="text"
+              id="lastName"
+              placeholder="Dela Cruz"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              required
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              placeholder="juandelacruz@gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="confirmPassword" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
+            />
+          </div>
+          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {message && <p className="text-green-500 text-sm">{message}</p>}
+          <Button type="submit" className="w-full flex justify-center bg-primary">
+            Sign Up
+          </Button>
+        </form>
+
+        <div className="flex flex-col items-center space-y-2 mt-6">
+          <p className="text-sm font-medium text-primary dark:text-primary-foreground">
+            Already have an account?{" "}
+            <Link href="/sign-in" className="text-primary dark:text-primary-foreground hover:underline">
+              Login here
+            </Link>
+          </p>
+          <Link href="/sign-in">
+            <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
+              <ChevronLeft className="h-8 w-8" />
+            </div>
+          </Link>
         </div>
       </div>
-
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmation</h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-6">
-              Are you sure you want to join this event?
-            </p>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={handleCancel}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-700 text-gray-900 dark:text-white rounded hover:bg-gray-400"
-              >
-                No
-              </button>
-              <button
-                onClick={handleConfirm}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-              >
-                Yes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-export default CalendarComponent;
+export default SignUpPage;
