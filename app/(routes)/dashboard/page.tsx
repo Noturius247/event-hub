@@ -2,10 +2,11 @@
 
 // Imports
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation"; // Ensure you're importing the correct router
-import { onAuthStateChanged } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { LayoutDashboard } from "lucide-react";
 import { Bar, Line, Pie } from "react-chartjs-2";
+
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -18,7 +19,8 @@ import {
   PointElement,
   LineElement,
 } from "chart.js";
-import { auth } from "@/firebase/config";
+
+import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
 import { Heading } from "@/app/(routes)/_components/heading";
 
