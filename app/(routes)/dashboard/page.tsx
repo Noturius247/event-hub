@@ -4,8 +4,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { Car } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
+import { Bar, Line, Pie } from "react-chartjs-2";
 
 import {
   Chart as ChartJS,

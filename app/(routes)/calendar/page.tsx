@@ -3,7 +3,7 @@
 import { CalendarDays, PlusCircle } from "lucide-react";
 import { Heading } from "@/app/(routes)/_components/heading";
 import useAuthState from "@/hooks/useAuthState";
-import { Spinner } from "@/components/spinner";
+
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
 import {
   add,
@@ -21,10 +21,12 @@ import {
   getFirestore,
   collection,
   getDocs,
+  getDoc,
   addDoc,
   updateDoc,
   deleteDoc,
   doc,
+  Timestamp,
 } from "firebase/firestore";
 
 interface Event {
@@ -51,10 +53,11 @@ const CalendarComponent = () => {
   const [editEventId, setEditEventId] = useState<string | null>(null);
   const [updatedEvent, setUpdatedEvent] = useState({ title: "", description: "", time: "", date: "" });
 
-  // Calculate blank cells for alignment
+  const [showModal, setShowModal] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+
   const startDayOffset = getDay(firstDayCurrentMonth);
 
-  // Fetch events from Firestore
   const fetchEvents = async () => {
     try {
       const firestore = getFirestore();
@@ -78,18 +81,21 @@ const CalendarComponent = () => {
     }
   };
 
-  // Initial fetch and on current month change
   useEffect(() => {
     fetchEvents();
   }, [currentMonth]);
 
   const createEvent = async () => {
-    const firestore = getFirestore();
-    const eventCollection = collection(firestore, "event");
-    await addDoc(eventCollection, newEvent);
-    setShowAddEventForm(false); // Hide form after submission
-    setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") }); // Clear form fields
-    fetchEvents();
+    try {
+      const firestore = getFirestore();
+      const eventCollection = collection(firestore, "event");
+      await addDoc(eventCollection, newEvent);
+      setShowAddEventForm(false);
+      setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") }); // Clear form fields
+      fetchEvents();
+    } catch (error) {
+      console.error("Error creating event: ", error);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -112,19 +118,96 @@ const CalendarComponent = () => {
     });
   };
 
-  const saveUpdatedEvent = async (id: string) => {
+  const addEventToHistory = async (eventTitle: string) => {
     const firestore = getFirestore();
-    const eventDoc = doc(firestore, "event", id);
-    await updateDoc(eventDoc, updatedEvent);
-    setEditEventId(null); // Exit edit mode
-    fetchEvents(); // Refresh events
+    const eventHistoryRef = collection(firestore, "eventHistory");
+  
+    try {
+      await addDoc(eventHistoryRef, {
+        eventTitle: eventTitle, // Only storing eventTitle now
+      });
+      console.log("Event added to history");
+    } catch (error) {
+      console.error("Error adding event to history: ", error);
+    }
+  };
+
+  const saveUpdatedEvent = async (id: string) => {
+    try {
+      const firestore = getFirestore();
+      const eventDoc = doc(firestore, "event", id);
+      await updateDoc(eventDoc, updatedEvent);
+      setEditEventId(null);
+      fetchEvents();
+    } catch (error) {
+      console.error("Error updating event: ", error);
+    }
   };
 
   const deleteEvent = async (id: string) => {
-    const firestore = getFirestore();
-    const eventDoc = doc(firestore, "event", id);
-    await deleteDoc(eventDoc);
-    fetchEvents();
+    try {
+      const firestore = getFirestore();
+      const eventDoc = doc(firestore, "event", id);
+      await deleteDoc(eventDoc);
+      fetchEvents();
+    } catch (error) {
+      console.error("Error deleting event: ", error);
+    }
+  };
+
+  const previousMonth = () => {
+    const newMonth = add(firstDayCurrentMonth, { months: -1 });
+    setCurrentMonth(format(newMonth, "MMMM yyyy"));
+  };
+
+  const nextMonth = () => {
+    const newMonth = add(firstDayCurrentMonth, { months: 1 });
+    setCurrentMonth(format(newMonth, "MMMM yyyy"));
+  };
+
+  const handleJoinEvent = (eventId: string) => {
+    console.log("Selected Event ID: ", eventId);
+    setSelectedEventId(eventId);
+    setShowModal(true);
+  };
+
+  const handleConfirm = async () => {
+
+    if (!selectedEventId) {
+      console.error("Missing event or user ID.");
+      return;
+    }
+  
+    try {
+      const firestore = getFirestore();
+      const eventDoc = doc(firestore, "event", selectedEventId);
+      const eventSnapshot = await getDoc(eventDoc);
+  
+      if (!eventSnapshot.exists()) {
+        console.error("Event not found in Firestore:", selectedEventId);
+        return;
+      }
+  
+      const eventData = eventSnapshot.data();
+      if (!eventData) {
+        console.error("Event data is empty or malformed:", eventSnapshot);
+        return;
+      }
+  
+      // Call the addEventToHistory function to store the event title
+      await addEventToHistory(eventData.title || "No Title");
+  
+      console.log("Event history added successfully.");
+    } catch (error) {
+      console.error("Failed to write to Firestore:", error);
+    }
+  };
+  ;
+
+  const handleCancel = () => {
+    setShowModal(false);
+    console.log("Modal closed and event history added.");
+    setSelectedEventId(null);
   };
 
   return (
@@ -132,10 +215,10 @@ const CalendarComponent = () => {
       <div className="max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6">
         <div className="md:grid md:grid-cols-2 md:divide-x md:divide-gray-200">
           <div className="md:pr-14">
-            <div className="flex items-center">
-              <CalendarDays className="w-16 h-16 text-primary" />
+            <div className="flex items-center gap-x-3 mr-auto pl-4">
+              <CalendarDays className="w-20 h-20 text-primary" />
               <Heading title="Calendar" description="CIT-U's Event Calendar for School Year 2024-2025" />
-              <div className="ml-4 text-lg font-bold text-primary">{currentMonth}</div>
+              <div className="items-center ml-4 text-lg font-bold text-primary">{currentMonth}</div>
             </div>
             <div className="flex items-center justify-between">
               <button
@@ -155,10 +238,10 @@ const CalendarComponent = () => {
                 <ChevronRightIcon className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-xs leading-6 text-center text-gray-500">
+            <div className="grid grid-cols-7 gap-5 mb-5 mt-5 text-xs leading-6 text-center text-gray-500">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => <div key={day}>{day}</div>)}
             </div>
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-5">
               {Array.from({ length: startDayOffset }).map((_, index) => (
                 <div key={`blank-${index}`} className="py-2" />
               ))}
@@ -166,9 +249,7 @@ const CalendarComponent = () => {
                 <button
                   key={index}
                   onClick={() => setSelectedDay(day)}
-                  className={`py-2 rounded-full ${
-                    isToday(day) ? "text-white bg-blue-500" : "text-gray-900"
-                  } ${isEqual(day, selectedDay) ? "ring-2 ring-blue-500" : ""}`}
+                  className={`py-2 rounded-full ${isToday(day) ? "text-white bg-blue-500" : "text-gray-00"} ${isEqual(day, selectedDay) ? "ring-2 ring-blue-500" : ""}`}
                   aria-label={`Select ${format(day, "MMMM do, yyyy")}`}
                 >
                   {format(day, "d")}
@@ -178,14 +259,14 @@ const CalendarComponent = () => {
           </div>
           <div className="md:pl-14">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-gray-900">Events on {format(selectedDay, "MMMM do yyyy")}</h2>
+              <h2 className="font-semibold dark:text-gray-300 text-gray-900 ">Events on {format(selectedDay, "MMMM do yyyy")}</h2>
               <PlusCircle
                 className="w-6 h-6 text-primary cursor-pointer"
                 onClick={() => setShowAddEventForm(!showAddEventForm)}
               />
             </div>
             {showAddEventForm && (
-              <div className="p-4 mt-4 bg-gray-100 rounded shadow">
+              <div className="p-4 mt-4 bg-gray-100 dark:bg-gray-700 rounded shadow">
                 <h3 className="text-lg font-semibold">Add New Event</h3>
                 <label htmlFor="title" className="block mt-2">Event Title</label>
                 <input
@@ -195,7 +276,7 @@ const CalendarComponent = () => {
                   placeholder="Enter event title"
                   value={newEvent.title}
                   onChange={handleInputChange}
-                  className="w-full p-2 mt-1 border rounded"
+                  className="w-full p-2 mt-1 mb-4 border rounded"
                 />
                 <label htmlFor="description" className="block mt-2">Event Description</label>
                 <textarea
@@ -204,7 +285,7 @@ const CalendarComponent = () => {
                   placeholder="Enter event description"
                   value={newEvent.description}
                   onChange={handleInputChange}
-                  className="w-full p-2 mt-1 border rounded"
+                  className="w-full p-2 mt-1 mb-4 border rounded"
                 />
                 <label htmlFor="date" className="block mt-2">Event Date</label>
                 <input
@@ -236,19 +317,22 @@ const CalendarComponent = () => {
             {events.length > 0 ? (
               <ul className="space-y-4 mt-4">
                 {events
-                  .filter(event => format(new Date(event.date), "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd"))
+                  .filter(event => {
+                    const eventDate = new Date(event.date);
+                    return !isNaN(eventDate.getTime()) && format(eventDate, "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd");
+                  })
                   .map(event => (
                     <li key={event.id} className="p-2 rounded-lg shadow">
                       {editEventId === event.id ? (
                         <div>
-                          <label htmlFor="title" className="block mt-2">Title</label>
+                          <label htmlFor="title" className="block mt-2 text-3xl ">Title</label>
                           <input
                             type="text"
                             id="title"
                             name="title"
                             value={updatedEvent.title}
                             onChange={handleUpdateChange}
-                            className="w-full p-2 mt-1 border rounded"
+                            className="w-full p-2 mt-1 mb-5 border rounded"
                           />
                           <label htmlFor="description" className="block mt-2">Description</label>
                           <textarea
@@ -264,7 +348,7 @@ const CalendarComponent = () => {
                             id="date"
                             name="date"
                             value={updatedEvent.date}
-                            onChange={handleUpdateChange}
+                            onChange={handleUpdateChange} 
                             className="w-full p-2 mt-1 border rounded"
                           />
                           <label htmlFor="time" className="block mt-2">Time</label>
@@ -289,7 +373,7 @@ const CalendarComponent = () => {
                           <p className="text-sm">{event.description}</p>
                           <button
                             onClick={() => startEditEvent(event)}
-                            className="px-3 py-1 border border-gray-400 rounded hover:bg-gray-200 mr-2"
+                            className="px-3 py-1 border mt-5 border-gray-400 rounded hover:bg-gray-200 mr-2"
                           >
                             Update
                           </button>
@@ -299,6 +383,17 @@ const CalendarComponent = () => {
                           >
                             Delete
                           </button>
+
+                          {["Founder's Day", "Civil Engineering Acquaintance Party"].includes(event.title.trim()) && (
+                            <div className="mt-3">
+                              <button
+                                onClick={() => handleJoinEvent(event.id)} 
+                                className="mt-3 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                              >
+                                Join Now
+                              </button>
+                            </div>
+                          )}
                         </>
                       )}
                     </li>
@@ -310,6 +405,32 @@ const CalendarComponent = () => {
           </div>
         </div>
       </div>
+
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmation</h2>
+            <p className="text-gray-700 dark:text-gray-300 mb-6">
+              Are you sure you want to join this event?
+            </p>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={handleCancel}
+                className="px-4 py-2 bg-gray-300 dark:bg-gray-700 text-gray-900 dark:text-white rounded hover:bg-gray-400"
+              >
+                No
+              </button>
+              <button
+                onClick={handleConfirm}
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              >
+                Yes
+                
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
