@@ -1,230 +1,254 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { useState, useEffect, useCallback } from "react";
+import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
 import Image from "next/image";
 import { FaUserCircle } from "react-icons/fa";
+import { MdPerson } from "react-icons/md"; // Icon for upper left
 import { auth, firestore } from "@/firebase/config";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/spinner";
+import { format } from "date-fns";
+
+interface Event {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  time?: string;
+}
+
+const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-5">
+    <h3 className="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-4">{title}</h3>
+    {children}
+  </div>
+);
 
 const UserProfile = () => {
   const [userData, setUserData] = useState<any | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [loading, setLoading] = useState(true);
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [eventsToday, setEventsToday] = useState<Event[]>([]);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [recentActivities, setRecentActivities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const router = useRouter();
+  const fetchUserData = useCallback(async () => {
+    try {
+      const user = auth.currentUser;
+      if (user) {
+        const userDoc = await getDocs(collection(firestore, "users"));
+        const userData = userDoc.docs.find((doc) => doc.id === user.uid)?.data();
+        setUserData(userData || null);
+        setProfileImage(userData?.profilePicture || null);
+
+        const eventCollection = collection(firestore, "event");
+        const eventSnapshot = await getDocs(eventCollection);
+        const today = format(new Date(), "yyyy-MM-dd");
+
+        const todayEvents = eventSnapshot.docs
+          .map((doc) => {
+            const data = doc.data() as Partial<Event>;
+            return {
+              id: doc.id,
+              title: data.title || "Untitled Event",
+              description: data.description || "No description available",
+              date: data.date || "",
+              time: data.time || "All day",
+            };
+          })
+          .filter((event) => event.date === today);
+
+        setEventsToday(todayEvents);
+
+        const notificationCollection = collection(firestore, "notifications");
+        const activityCollection = collection(firestore, "recentActivities");
+        const [notificationsData, activitiesData] = await Promise.all([
+          getDocs(notificationCollection),
+          getDocs(activityCollection),
+        ]);
+
+        setNotifications(
+          notificationsData.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+        );
+        setRecentActivities(
+          activitiesData.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+        );
+      }
+    } catch (error) {
+      console.error("Error fetching user data:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const userDoc = await getDoc(doc(firestore, "users", user.uid));
-        if (userDoc.exists()) {
-          const data = userDoc.data();
-          setUserData(data);
-          setFirstName(data.firstName);
-          setLastName(data.lastName);
-          if (data.profilePicture) setProfileImage(data.profilePicture);
-        }
-      } else {
-        router.push("/sign-in");
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [router]);
-
-  const handleSave = async () => {
-    if (auth.currentUser) {
-      const userRef = doc(firestore, "users", auth.currentUser.uid);
-      await updateDoc(userRef, { firstName, lastName });
-      setEditing(false);
-    }
-  };
-
-  const handleProfileImageUpload = async () => {
-    if (!selectedImage) return;
-    const reader = new FileReader();
-    reader.readAsDataURL(selectedImage);
-    reader.onloadend = async () => {
-      const base64data = reader.result as string;
-      const userRef = doc(firestore, "users", auth.currentUser!.uid);
-      await updateDoc(userRef, { profilePicture: base64data });
-      setProfileImage(base64data);
-      setSelectedImage(null);
-      setPreviewImage(null);
-      setSuccessMessage("Profile photo updated successfully!");
-      setTimeout(() => setSuccessMessage(null), 3000);
-    };
-  };
-
-  const handleFileChange = (event: any) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedImage(file);
-      setPreviewImage(URL.createObjectURL(file));
-    }
-  };
-
-  const handleDeletePhoto = async () => {
-    if (auth.currentUser) {
-      const userRef = doc(firestore, "users", auth.currentUser.uid);
-      await updateDoc(userRef, { profilePicture: "" });
-      setProfileImage(null);
-      setSelectedImage(null);
-      setPreviewImage(null);
-      setSuccessMessage("Profile photo deleted successfully!");
-      setTimeout(() => setSuccessMessage(null), 3000);
-    }
-  };
-
-  const handleCancelUpload = () => {
-    setSelectedImage(null);
-    setPreviewImage(null);
-  };
+    fetchUserData();
+  }, [fetchUserData]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center bg-gray-100 dark:bg-gray-900 p-6 space-y-6">
-      <div className="relative w-full max-w-md">
-        {/* Spinner overlay for loading */}
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
-            <Spinner size="lg" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+      {loading ? (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+          <Spinner size="lg" />
+        </div>
+      ) : (
+        <div className="max-w-6xl mx-auto p-8 space-y-8">
+          {/* Header */}
+          <div className="flex items-center space-x-3">
+            <MdPerson className="w-12 h-12 text-blue-600 dark:text-blue-400" />
+            <div>
+              <h1 className="text-2xl font-extrabold text-blue-600 dark:text-blue-400">
+                User Profile
+              </h1>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Insights into your events and performance.
+              </p>
+            </div>
           </div>
-        )}
 
-        {/* Profile Section */}
-        <div className={`p-6 bg-white dark:bg-stone-950 rounded-lg shadow-lg space-y-4 ${loading ? "blur-sm" : ""}`}>
-          <div className="flex flex-col items-center space-y-4">
-            {previewImage ? (
-              <Image
-                src={previewImage}
-                alt="Selected Profile Picture"
-                width={80}
-                height={80}
-                className="rounded-full object-cover"
-              />
-            ) : profileImage ? (
-              <Image
-                src={profileImage}
-                alt="Profile Picture"
-                width={80}
-                height={80}
-                className="rounded-full object-cover"
-              />
-            ) : (
-              <FaUserCircle size={80} color="#888888" />
-            )}
-
-            {editing && (
-              <div className="flex flex-col items-center space-y-2">
-                <label
-                  htmlFor="profileImageUpload"
-                  className="text-primary text-sm font-medium p-2 bg-gray-200 rounded-full hover:bg-gray-300 cursor-pointer"
-                >
-                  Choose File
-                  <input
-                    type="file"
-                    id="profileImageUpload"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
+          {/* Profile Section */}
+          <Card title="Your Profile">
+            <div className="flex flex-col items-center space-y-4">
+              <div className="relative">
+                {previewImage ? (
+                  <Image
+                    src={previewImage}
+                    alt="Preview Profile Picture"
+                    width={150}
+                    height={150}
+                    className="rounded-full object-cover"
                   />
-                </label>
-                {selectedImage && (
-                  <div className="flex space-x-2">
-                    <Button onClick={handleProfileImageUpload} className="bg-primary text-white">
-                      Upload Photo
-                    </Button>
-                    <Button onClick={handleCancelUpload} className="bg-gray-300 text-gray-700">
-                      Cancel
-                    </Button>
-                  </div>
-                )}
-                {profileImage && !selectedImage && (
-                  <Button onClick={handleDeletePhoto} className="bg-red-500 text-white">
-                    Delete Photo
-                  </Button>
+                ) : profileImage ? (
+                  <Image
+                    src={profileImage}
+                    alt="Profile Picture"
+                    width={150}
+                    height={150}
+                    className="rounded-full object-cover"
+                  />
+                ) : (
+                  <FaUserCircle size={150} className="text-gray-400" />
                 )}
               </div>
-            )}
-          </div>
-
-          {successMessage && <p className="text-center text-green-500">{successMessage}</p>}
-
-          {editing ? (
-            <form className="space-y-4">
-              <input
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="First Name"
-                className="w-full p-2 border rounded focus:ring-primary"
-              />
-              <input
-                type="text"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                placeholder="Last Name"
-                className="w-full p-2 border rounded focus:ring-primary"
-              />
-              <Button onClick={handleSave} className="w-full bg-primary text-white">
-                Save
-              </Button>
-            </form>
-          ) : (
-            <div className="space-y-4 text-center">
-              <p className="text-lg font-semibold">{firstName} {lastName}</p>
-              <p className="text-gray-600">{auth.currentUser?.email}</p>
-              <Button onClick={() => setEditing(true)} className="w-full bg-primary text-white">
-                Edit Profile
-              </Button>
+              {selectedImage && (
+                <button
+                  onClick={() => {
+                    if (selectedImage) {
+                      const reader = new FileReader();
+                      reader.readAsDataURL(selectedImage);
+                      reader.onloadend = async () => {
+                        const base64data = reader.result as string;
+                        try {
+                          const userRef = doc(firestore, "users", auth.currentUser!.uid);
+                          await updateDoc(userRef, { profilePicture: base64data });
+                          setProfileImage(base64data);
+                          setSelectedImage(null);
+                          setPreviewImage(null);
+                        } catch (error) {
+                          console.error("Error uploading profile image:", error);
+                        }
+                      };
+                    }
+                  }}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:scale-105"
+                >
+                  Save
+                </button>
+              )}
+              <label className="cursor-pointer text-blue-600 hover:underline">
+                Upload New Photo
+                <input
+                  type="file"
+                  className="hidden"
+                  accept="image/*"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      setSelectedImage(file);
+                      setPreviewImage(URL.createObjectURL(file));
+                    }
+                  }}
+                />
+              </label>
+              {profileImage && (
+                <button
+                  onClick={async () => {
+                    try {
+                      const userRef = doc(firestore, "users", auth.currentUser!.uid);
+                      await updateDoc(userRef, { profilePicture: "" });
+                      setProfileImage(null);
+                      setSelectedImage(null);
+                      setPreviewImage(null);
+                    } catch (error) {
+                      console.error("Error deleting profile image:", error);
+                    }
+                  }}
+                  className="px-4 py-2 bg-red-500 text-white rounded-md shadow-md hover:scale-105"
+                >
+                  Remove Photo
+                </button>
+              )}
             </div>
-          )}
-        </div>
+            <div className="text-center">
+              <h3 className="text-xl font-semibold">
+                {userData?.firstName || "First Name"} {userData?.lastName || "Last Name"}
+              </h3>
+              <p className="text-sm text-gray-500">{auth.currentUser?.email}</p>
+            </div>
+          </Card>
 
-        {/* Account Status Section */}
-        <div className={`p-6 mt-6 bg-white dark:bg-stone-950 rounded-lg shadow-lg space-y-4 ${loading ? "blur-sm" : ""}`}>
-          <h3 className="text-lg font-semibold">My xPay Accounts</h3>
-          <div className="flex justify-between items-center">
-            <p>Active Account</p>
-            <Button className="bg-red-500 text-white rounded-full px-4">Block Account</Button>
-          </div>
-          <div className="flex justify-between items-center">
-            <p>Blocked Account</p>
-            <Button className="bg-green-500 text-white rounded-full px-4">Unblock Account</Button>
-          </div>
-        </div>
+          {/* Events Today */}
+          <Card title="Events Today">
+            {eventsToday.length > 0 ? (
+              <ul className="space-y-4">
+                {eventsToday.map((event) => (
+                  <li key={event.id} className="border-b pb-4">
+                    <h4 className="font-bold">{event.title}</h4>
+                    <p>{event.description}</p>
+                    <p>{event.time}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No events scheduled for today.</p>
+            )}
+          </Card>
 
-        {/* Bills Section */}
-        <div className={`p-6 mt-6 bg-white dark:bg-stone-950 rounded-lg shadow-lg space-y-4 ${loading ? "blur-sm" : ""}`}>
-          <h3 className="text-lg font-semibold">My Bills</h3>
-          <div className="flex justify-between items-center">
-            <p>Phone Bill</p>
-            <span className="text-green-500">Bill Paid</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <p>Internet Bill</p>
-            <span className="text-red-500">Not Paid</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <p>House Rent</p>
-            <span className="text-green-500">Bill Paid</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <p>Income Tax</p>
-            <span className="text-green-500">Bill Paid</span>
-          </div>
+          {/* Notifications */}
+          <Card title="Notifications">
+            {notifications.length > 0 ? (
+              <ul className="space-y-4">
+                {notifications.map((notification) => (
+                  <li key={notification.id} className="border-b pb-4">
+                    <h4 className="font-bold">{notification.title}</h4>
+                    <p>{notification.description}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No notifications available.</p>
+            )}
+          </Card>
+
+          {/* Recent Activities */}
+          <Card title="Recent Activities">
+            {recentActivities.length > 0 ? (
+              <ul className="space-y-4">
+                {recentActivities.map((activity) => (
+                  <li key={activity.id} className="border-b pb-4">
+                    <h4 className="font-bold">{activity.title}</h4>
+                    <p>{activity.description}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No recent activities available.</p>
+            )}
+          </Card>
         </div>
-      </div>
+      )}
     </div>
   );
 };

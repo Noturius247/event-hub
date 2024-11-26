@@ -2,98 +2,111 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import {
-  User,
-  History,
-  LayoutDashboard,
-  Settings,
-  Calendar,
-} from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { User, History, LayoutDashboard, Settings, Calendar, LogOut } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { auth } from "@/firebase/config";
 
-// Define your routes
 const routes = [
   {
     label: "User Profile",
     icon: User,
-    color: "text-white",
+    color: "text-cyan-500 dark:text-cyan-400",
     href: "/user-profile",
   },
   {
     label: "Dashboard",
     icon: LayoutDashboard,
-    color: "text-white",
+    color: "text-green-500 dark:text-green-400",
     href: "/dashboard",
   },
   {
     label: "Calendar",
     icon: Calendar,
-    color: "text-white",
+    color: "text-yellow-500 dark:text-yellow-400",
     href: "/calendar",
   },
   {
     label: "Event History",
     icon: History,
-    color: "text-white",
+    color: "text-red-500 dark:text-red-400",
     href: "/event-history",
   },
   {
     label: "Settings",
     icon: Settings,
-    color: "text-white",
+    color: "text-purple-500 dark:text-purple-400",
     href: "/settings",
   },
 ];
 
 export const Sidebar = () => {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/");
+    } catch (error) {
+      console.error("Error during logout:", error);
+    }
+  };
 
   return (
-    <div className="space-y-4 py-4 flex flex-col h-full bg-gradient-to-b bg-primary">
-      <div className="px-3 py-2 flex-1">
-        <Link href="/dashboard" className="flex items-center pl-3 mb-14">
-          <div className="relative">
-            {/* White mode logo */}
-            <Image
-              loading="lazy"
-              alt="Logo"
-              src="/logo.svg" // This assumes the file is in the public folder
-              width={256}
-              height={256}
-              className="dark:hidden -mt-10"
-            />
-            {/* Dark mode logo */}
-            <Image
-              loading="lazy"
-              alt="Logo"
-              src="/logo.svg" // This assumes the file is in the public folder
-              width={256}
-              height={256}
-              className="hidden dark:block -mt-10"
-            />
-          </div>
+    <div className="flex flex-col h-full space-y-4 py-4 bg-gradient-to-b from-primary via-primary/90 to-primary/80 dark:from-primary-dark dark:to-primary-dark/90 text-white shadow-lg backdrop-blur-md">
+      {/* Logo Section */}
+      <div className="px-6 py-4">
+        <Link href="/dashboard" className="flex items-center justify-center mb-10">
+          <Image
+            alt="Logo"
+            src="/logo.svg"
+            width={150}
+            height={150}
+            className="dark:hidden"
+            priority
+          />
+          <Image
+            alt="Logo"
+            src="/logo-dark.svg"
+            width={150}
+            height={150}
+            className="hidden dark:block"
+            priority
+          />
         </Link>
-        <div className="space-y-1">
-          {routes.map((route) => (
-            <Link
-              key={route.href}
-              href={route.href}
-              className={cn(
-                "text-sm group flex p-3 w-full justify-start font-medium cursor-pointer hover:text-secondary- hover:bg-secondary/10 rounded-lg transition",
-                pathname === route.href
-                  ? "text-secondary bg-secondary/10"
-                  : "text-white"
-              )}
-            >
-              <div className="flex items-center flex-1">
-                <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
-                <span className="text-lg">{route.label}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+      </div>
+
+      {/* Navigation Links */}
+      <nav className="flex-1 px-3 space-y-2">
+        {routes.map((route) => (
+          <Link
+            key={route.href}
+            href={route.href}
+            className={cn(
+              "flex items-center gap-4 p-3 rounded-lg transition-all transform hover:scale-105 hover:bg-opacity-30",
+              pathname === route.href
+                ? `${route.color} bg-opacity-10 shadow-md`
+                : "hover:bg-primary/30 text-gray-200 dark:text-gray-300"
+            )}
+          >
+            <route.icon className={cn("h-6 w-6", route.color)} />
+            <span className="font-semibold tracking-wide">{route.label}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {/* Logout Button */}
+      <div className="mt-auto px-3">
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-4 p-3 w-full rounded-lg bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-md transition-all transform hover:scale-105 hover:shadow-lg"
+        >
+          <LogOut className="h-6 w-6" />
+          <span className="font-semibold tracking-wide">Log Out</span>
+        </button>
       </div>
     </div>
   );
