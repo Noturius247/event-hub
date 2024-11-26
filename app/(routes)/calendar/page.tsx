@@ -118,15 +118,19 @@ const CalendarComponent = () => {
     });
   };
 
-  const addEventToHistory = async (eventTitle: string) => {
+  const addEventToHistory = async (eventTitle: string, eventDescription: string, eventDate: string, email: string) => {
     const firestore = getFirestore();
     const eventHistoryRef = collection(firestore, "eventHistory");
   
     try {
       await addDoc(eventHistoryRef, {
-        eventTitle: eventTitle, // Only storing eventTitle now
+      title: eventTitle, // Event title
+      description: eventDescription, // Event description
+      date: eventDate, // Event date
+      email: email, // User who joined the event
+
       });
-      console.log("Event added to history");
+      console.log("Event added to history with email");
     } catch (error) {
       console.error("Error adding event to history: ", error);
     }
@@ -173,7 +177,7 @@ const CalendarComponent = () => {
 
   const handleConfirm = async () => {
 
-    if (!selectedEventId) {
+    if (!selectedEventId || !userData) {
       console.error("Missing event or user ID.");
       return;
     }
@@ -194,8 +198,13 @@ const CalendarComponent = () => {
         return;
       }
   
+      const eventTitle = eventData.title || "No Title";
+      const eventDescription = eventData.description || "No Description";
+      const eventDate = eventData.date || "No Date";
+      const email = userData.email || "No Email";  
+
       // Call the addEventToHistory function to store the event title
-      await addEventToHistory(eventData.title || "No Title");
+      await addEventToHistory(eventTitle, eventDescription, eventDate, email);
   
       console.log("Event history added successfully.");
     } catch (error) {
@@ -215,10 +224,12 @@ const CalendarComponent = () => {
       <div className="max-w-full px-4 mx-auto sm:px-7 md:max-w-full md:px-6">
         <div className="md:grid md:grid-cols-2 md:divide-x md:divide-gray-200">
           <div className="md:pr-14">
-            <div className="flex items-center gap-x-3 mr-auto pl-4">
+            <div className="flex items-center gap-x-5 mb-10">
               <CalendarDays className="w-20 h-20 text-primary" />
+              <div className="flex justify-between items-center mt-4">
               <Heading title="Calendar" description="CIT-U's Event Calendar for School Year 2024-2025" />
-              <div className="items-center ml-4 text-lg font-bold text-primary">{currentMonth}</div>
+              </div>
+              <div className="items-center ml-5 mt-12 text-xl font-bold text-primary ">{currentMonth}</div>
             </div>
             <div className="flex items-center justify-between">
               <button
@@ -227,7 +238,7 @@ const CalendarComponent = () => {
                 className="-my-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
               >
                 <span className="sr-only">Previous month</span>
-                <ChevronLeftIcon className="w-5 h-5" aria-hidden="true" />
+                <ChevronLeftIcon className="w-10 h-10" aria-hidden="true" />
               </button>
               <button
                 onClick={nextMonth}
@@ -235,7 +246,7 @@ const CalendarComponent = () => {
                 className="-my-1.5 -mr-1.5 ml-2 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
               >
                 <span className="sr-only">Next month</span>
-                <ChevronRightIcon className="w-5 h-5" aria-hidden="true" />
+                <ChevronRightIcon className="w-10 h-10" aria-hidden="true" />
               </button>
             </div>
             <div className="grid grid-cols-7 gap-5 mb-5 mt-5 text-xs leading-6 text-center text-gray-500">
@@ -397,6 +408,7 @@ const CalendarComponent = () => {
                         </>
                       )}
                     </li>
+                    
                   ))}
               </ul>
             ) : (
