@@ -3,7 +3,7 @@
 import { CalendarDays, PlusCircle } from "lucide-react";
 import { Heading } from "@/app/(routes)/_components/heading";
 import useAuthState from "@/hooks/useAuthState";
-
+import { Spinner } from "@/components/spinner";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
 import {
   add,
@@ -21,7 +21,6 @@ import {
   getFirestore,
   collection,
   getDocs,
-  getDoc,
   addDoc,
   updateDoc,
   deleteDoc,
@@ -40,14 +39,11 @@ const CalendarComponent = () => {
   const { userData, loading } = useAuthState();
   const [selectedDay, setSelectedDay] = useState(startOfToday());
   const [currentMonth, setCurrentMonth] = useState(format(startOfToday(), "MMMM yyyy"));
-  const [firstDayCurrentMonth, setFirstDayCurrentMonth] = useState(
-    parse(currentMonth, "MMMM yyyy", new Date())
-  );
+  const [firstDayCurrentMonth, setFirstDayCurrentMonth] = useState(parse(currentMonth, "MMMM yyyy", new Date()));
   const days = eachDayOfInterval({
     start: firstDayCurrentMonth,
     end: endOfMonth(firstDayCurrentMonth),
   });
-
   const [events, setEvents] = useState<Event[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [showAddEventForm, setShowAddEventForm] = useState(false);
@@ -64,8 +60,6 @@ const CalendarComponent = () => {
     time: "",
     date: "",
   });
-  const [showModal, setShowModal] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
   const startDayOffset = getDay(firstDayCurrentMonth);
 
@@ -97,26 +91,52 @@ const CalendarComponent = () => {
   }, [currentMonth]);
 
   const createEvent = async () => {
-    try {
-      const firestore = getFirestore();
-      const eventCollection = collection(firestore, "event");
-      await addDoc(eventCollection, newEvent);
-      setShowAddEventForm(false);
-      setNewEvent({
-        title: "",
-        description: "",
-        time: "",
-        date: format(selectedDay, "yyyy-MM-dd"),
-      });
-      fetchEvents();
-    } catch (error) {
-      console.error("Error creating event: ", error);
-    }
+    const firestore = getFirestore();
+    const eventCollection = collection(firestore, "event");
+    await addDoc(eventCollection, newEvent);
+    setShowAddEventForm(false);
+    setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") });
+    fetchEvents();
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setNewEvent((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleUpdateChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setUpdatedEvent((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const startEditEvent = (event: Event) => {
+    setEditEventId(event.id);
+    setUpdatedEvent({
+      title: event.title,
+      description: event.description,
+      date: event.date,
+      time: event.time || "",
+    });
+  };
+
+  const saveUpdatedEvent = async (id: string) => {
+    const firestore = getFirestore();
+    const eventDoc = doc(firestore, "event", id);
+    await updateDoc(eventDoc, updatedEvent);
+    setEditEventId(null);
+    fetchEvents();
+  };
+
+  const deleteEvent = async (id: string) => {
+    const firestore = getFirestore();
+    const eventDoc = doc(firestore, "event", id);
+    await deleteDoc(eventDoc);
+    fetchEvents();
+  };
+
+  const isValidDate = (date: string) => {
+    const parsedDate = new Date(date);
+    return !isNaN(parsedDate.getTime());
   };
 
   const changeMonth = (monthsToAdd: number) => {
@@ -125,28 +145,29 @@ const CalendarComponent = () => {
     setCurrentMonth(format(newFirstDay, "MMMM yyyy"));
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-100 to-white dark:from-gray-800 dark:to-black text-black dark:text-white">
-      {(loading || loadingEvents) && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/70 z-50">
-          Loading...
-        </div>
-      )}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Calendar Panel */}
-        <div className="p-6 bg-gray-200 dark:bg-gray-800 rounded-xl shadow-lg">
+  return (<div className="min-h-screen bg-white dark:bg-gray-800 text-black dark:text-gray-200 p-6">
+    {(loading || loadingEvents) && (
+      <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-gray-900/70 z-50">
+        <Spinner size="lg" />
+      </div>
+    )}
+    {/* Header Section */}
+    <div className="flex items-center space-x-4 mb-8">
+      <CalendarDays className="w-16 h-16 text-blue-500" />
+      <Heading title="Calendar" description="Select a date to view events" />
+    </div>
+  
+    {/* Main Content */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Calendar Panel */}
+      <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
+        <div className="flex items-center justify-between">
+          <p className="text-lg font-semibold">{currentMonth}</p>
           <div className="flex items-center space-x-4">
-            <CalendarDays className="w-16 h-16 text-blue-500 dark:text-blue-400" />
-            <div>
-              <Heading title="Calendar" description="Select a date to view events" />
-              <p className="text-lg font-semibold">{currentMonth}</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between mt-4">
             <button
               type="button"
               onClick={() => changeMonth(-1)}
-              className="p-2 bg-gray-200 dark:bg-gray-800 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
+              className="p-2 bg-gray-200 dark:bg-gray-600 rounded-full hover:bg-gray-300 dark:hover:bg-gray-500"
               aria-label="Previous Month"
             >
               <ChevronLeftIcon className="w-6 h-6 text-gray-800 dark:text-gray-200" />
@@ -154,103 +175,142 @@ const CalendarComponent = () => {
             <button
               type="button"
               onClick={() => changeMonth(1)}
-              className="p-2 bg-gray-200 dark:bg-gray-800 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
+              className="p-2 bg-gray-200 dark:bg-gray-600 rounded-full hover:bg-gray-300 dark:hover:bg-gray-500"
               aria-label="Next Month"
             >
               <ChevronRightIcon className="w-6 h-6 text-gray-800 dark:text-gray-200" />
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-xs leading-6 text-center text-gray-600 dark:text-gray-400 mt-4">
-            {["S", "M", "T", "W", "T", "F", "S"].map((day) => (
-              <div key={day}>{day}</div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 gap-2 mt-2">
-            {Array.from({ length: startDayOffset }).map((_, index) => (
-              <div key={`blank-${index}`} className="py-2" />
-            ))}
-            {days.map((day, index) => (
-              <button
-                key={index}
-                onClick={() => setSelectedDay(day)}
-                className={`py-2 rounded-lg hover:scale-105 transition-transform ${
-                  isToday(day)
-                    ? "bg-blue-500 text-white"
-                    : "text-gray-600"
-                } ${
-                  isEqual(day, selectedDay) ? "ring-2 ring-blue-500" : ""
-                }`}
-              >
-                {format(day, "d")}
-              </button>
-            ))}
-          </div>
         </div>
-
-        {/* Events Panel */}
-        <div className="p-6 bg-gray-200 dark:bg-gray-800 rounded-xl shadow-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Events on {format(selectedDay, "MMMM do yyyy")}</h2>
-            <PlusCircle
-              className="w-6 h-6 text-blue-500 cursor-pointer hover:scale-110"
-              onClick={() => setShowAddEventForm(!showAddEventForm)}
-            />
-          </div>
-          {showAddEventForm && (
-            <div className="mt-4">
-              <input
-                type="text"
-                name="title"
-                value={newEvent.title}
-                onChange={handleInputChange}
-                placeholder="Event Title"
-                className="block w-full p-2 border rounded mb-2"
-              />
-              <textarea
-                name="description"
-                value={newEvent.description}
-                onChange={handleInputChange}
-                placeholder="Event Description"
-                className="block w-full p-2 border rounded mb-2"
-              />
-              <input
-                type="date"
-                name="date"
-                value={newEvent.date}
-                onChange={handleInputChange}
-                className="block w-full p-2 border rounded mb-2"
-              />
-              <input
-                type="time"
-                name="time"
-                value={newEvent.time}
-                onChange={handleInputChange}
-                className="block w-full p-2 border rounded mb-2"
-              />
-              <button
-                onClick={createEvent}
-                className="px-4 py-2 bg-blue-500 text-white rounded"
-              >
-                Add Event
-              </button>
-            </div>
-          )}
-          {events.length > 0 ? (
-            <ul className="mt-4 space-y-4">
-              {events.map((event) => (
-                <li key={event.id} className="p-4 bg-gray-100 rounded-lg">
-                  <h3>{event.title}</h3>
-                  <p>{event.description}</p>
-                  <p>{event.date}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No events for this day.</p>
-          )}
+        <div className="grid grid-cols-7 gap-1 text-xs leading-6 text-center text-gray-600 dark:text-gray-400 mt-4">
+          {["S", "M", "T", "W", "T", "F", "S"].map((day) => (
+            <div key={day}>{day}</div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-2 mt-2">
+          {Array.from({ length: startDayOffset }).map((_, index) => (
+            <div key={`blank-${index}`} className="py-2" />
+          ))}
+          {days.map((day, index) => (
+            <button
+              key={index}
+              onClick={() => setSelectedDay(day)}
+              className={`py-2 rounded-lg hover:scale-105 transition-transform ${
+                isToday(day)
+                  ? "bg-blue-500 text-white"
+                  : "text-gray-600 dark:text-gray-300"
+              } ${
+                isEqual(day, selectedDay)
+                  ? "ring-2 ring-blue-500"
+                  : "hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-500"
+              }`}
+            >
+              {format(day, "d")}
+            </button>
+          ))}
         </div>
       </div>
+  
+      {/* Events Panel */}
+      <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">
+            Events on {format(selectedDay, "MMMM do yyyy")}
+          </h2>
+          <PlusCircle
+            className="w-6 h-6 text-blue-500 cursor-pointer hover:scale-110 transition-transform"
+            onClick={() => setShowAddEventForm(!showAddEventForm)}
+          />
+        </div>
+        {showAddEventForm && (
+          <div className="p-4 mt-4 bg-gray-100 dark:bg-gray-600 rounded-lg">
+            <h3 className="text-lg font-semibold">Add New Event</h3>
+            <label htmlFor="title" className="block mt-2">
+              Event Title
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value={newEvent.title}
+              onChange={handleInputChange}
+              className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+            />
+            <label htmlFor="description" className="block mt-2">
+              Event Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              value={newEvent.description}
+              onChange={handleInputChange}
+              className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+            />
+            <label htmlFor="date" className="block mt-2">
+              Event Date
+            </label>
+            <input
+              type="date"
+              id="date"
+              name="date"
+              value={newEvent.date}
+              onChange={handleInputChange}
+              className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+            />
+            <label htmlFor="time" className="block mt-2">
+              Event Time
+            </label>
+            <input
+              type="text"
+              id="time"
+              name="time"
+              value={newEvent.time}
+              onChange={handleInputChange}
+              className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+            />
+            <button
+              onClick={createEvent}
+              className="px-4 py-2 mt-4 bg-blue-500 text-white rounded hover:bg-blue-600 transition"
+            >
+              Add Event
+            </button>
+          </div>
+        )}
+        {events.length > 0 ? (
+          <ul className="mt-4 space-y-4">
+            {events
+              .filter(
+                (event) =>
+                  isValidDate(event.date) &&
+                  format(new Date(event.date), "yyyy-MM-dd") ===
+                    format(selectedDay, "yyyy-MM-dd")
+              )
+              .map((event) => (
+                <li key={event.id} className="p-4 bg-gray-100 dark:bg-gray-600 rounded-lg shadow-md">
+                  <h3 className="text-lg font-semibold">{event.title}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">{event.description}</p>
+                  <button
+                    onClick={() => startEditEvent(event)}
+                    className="px-3 py-1 mt-2 text-sm border rounded border-gray-400 dark:border-gray-500 hover:bg-gray-300 dark:hover:bg-gray-500"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => deleteEvent(event.id)}
+                    className="px-3 py-1 mt-2 ml-2 text-sm text-red-500 border rounded border-red-500 hover:bg-red-100 dark:hover:bg-red-500"
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-gray-600 dark:text-gray-400">No events scheduled for this day.</p>
+        )}
+      </div>
     </div>
+  </div>
+  
   );
 };
 

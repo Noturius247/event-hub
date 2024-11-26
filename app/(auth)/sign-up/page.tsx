@@ -7,7 +7,7 @@ import {
   sendEmailVerification,
 } from "firebase/auth";
 import { ChevronLeft } from "lucide-react";
-import Image from "next/image"; // Import Image component
+import Image from "next/image";
 
 import { auth } from "@/firebase/config";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,6 @@ const SignUpPage = () => {
 
       await sendEmailVerification(user);
 
-      // Temporarily store user data in local storage
       localStorage.setItem(
         "registrationData",
         JSON.stringify({
@@ -56,7 +55,6 @@ const SignUpPage = () => {
         "Registration successful! Please check your email for verification."
       );
 
-      // Clear form fields
       setFirstName("");
       setLastName("");
       setEmail("");
@@ -64,7 +62,6 @@ const SignUpPage = () => {
       setConfirmPassword("");
     } catch (error) {
       if (error instanceof Error) {
-        // Provide more specific error messages
         if (error.message.includes("email-already-in-use")) {
           setError("Email is already in use.");
         } else if (error.message.includes("weak-password")) {
@@ -79,116 +76,145 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="min-h-full flex justify-center items-center bg-gray-100 dark:bg-gray-900">
-      <div className="relative w-full max-w-md p-8 border border-primary bg-white dark:bg-stone-950  bg-opacity-50  dark:bg-opacity-50 rounded-lg shadow-lg backdrop-blur-lg">{/* Matched structure with Sign In page */}
+    <div className="min-h-screen flex justify-center items-center bg-gray-100 dark:bg-gray-900 text-black dark:text-white transition-colors duration-300">
+      {/* Registration Form */}
+      <form
+        onSubmit={handleSignUp}
+        className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
+      >
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
 
-        {/* Logo placed above the form */}
-        <Link href="/">
-          <div className="w-full flex justify-center mb-5">
-            <Image src="/logodark.svg" alt="Event Hub Logo" width={200} height={60} className="object-contain" /> {/* Adjusted size to fit panel */}
+        {/* Logo */}
+        <Link href="/" passHref>
+          <div className="w-full flex justify-center mb-6">
+            <Image
+              src="/logodark.svg"
+              alt="Event Hub Logo"
+              width={120}
+              height={0}
+              className="object-contain"
+            />
           </div>
         </Link>
 
-        <h3 className="w-full text-3xl font-normal text-center mb-2 ] *: text-primary dark:text-primary-foreground font-roboto">
-          Registration Form
-        </h3>
-        <p className="w-full text-s font-extralight text-center text-primary dark:text-primary-foreground font-roboto mb-4">
-          Please fill out the form to register an account.
+        {/* Title and Description */}
+        <h3 className="text-2xl font-semibold text-center mb-4">Sign Up</h3>
+        <p className="text-sm text-center text-gray-700 dark:text-gray-400 mb-6">
+          Please fill out the form to create an account.
         </p>
 
-        <form onSubmit={handleSignUp} className="space-y-6">
-          <div>
-            <label htmlFor="firstName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
-              First Name
-            </label>
-            <input
-              type="text"
-              id="firstName"
-              placeholder="Juan"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="lastName" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
-              Last Name
-            </label>
-            <input
-              type="text"
-              id="lastName"
-              placeholder="Dela Cruz"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="email" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              placeholder="juandelacruz@gmail.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground placeholder-gray-400 text-gray-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="confirmPassword" className="text-sm font-medium block mb-2 text-primary dark:text-primary-foreground">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className="border-2 outline-none sm:text-sm rounded-lg focus:primary-foreground block w-full p-2.5 border-primary focus:border-primary-foreground text-gray-900"
-            />
-          </div>
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-          {message && <p className="text-green-500 text-sm">{message}</p>}
-          <Button type="submit" className="w-full flex justify-center bg-primary">
-            Sign Up
-          </Button>
-        </form>
+        {/* First Name Field */}
+        <div>
+          <label htmlFor="firstName" className="text-sm block mb-2">
+            First Name
+          </label>
+          <input
+            type="text"
+            id="firstName"
+            placeholder="Juan"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
 
-        <div className="flex flex-col items-center space-y-2 mt-6">
-          <p className="text-sm font-medium text-primary dark:text-primary-foreground">
+        {/* Last Name Field */}
+        <div>
+          <label htmlFor="lastName" className="text-sm block mb-2">
+            Last Name
+          </label>
+          <input
+            type="text"
+            id="lastName"
+            placeholder="Dela Cruz"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        {/* Email Field */}
+        <div>
+          <label htmlFor="email" className="text-sm block mb-2">
+            Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            placeholder="juandelacruz@gmail.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        {/* Password Field */}
+        <div>
+          <label htmlFor="password" className="text-sm block mb-2">
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        {/* Confirm Password Field */}
+        <div>
+          <label htmlFor="confirmPassword" className="text-sm block mb-2">
+            Confirm Password
+          </label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        {/* Error and Message */}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        {message && <p className="text-sm text-green-600">{message}</p>}
+
+        {/* Submit Button */}
+        <Button
+          type="submit"
+          className="w-full py-3 text-white bg-primary hover:bg-primary-dark rounded-lg transition mt-4"
+        >
+          Sign Up
+        </Button>
+
+        {/* Additional Links */}
+        <div className="text-center mt-6">
+          <p className="text-sm text-gray-700 dark:text-gray-400">
             Already have an account?{" "}
-            <Link href="/sign-in" className="text-primary dark:text-primary-foreground hover:underline">
-              Login here
+            <Link href="/sign-in" className="text-primary hover:underline">
+              Log in here
             </Link>
           </p>
           <Link href="/sign-in">
-            <div role="button" className="h-8 w-8 text-primary rounded-sm hover:bg-primary-foreground hover:text-white">
-              <ChevronLeft className="h-8 w-8" />
+            <div
+              role="button"
+              className="mt-4 inline-flex items-center justify-center w-10 h-10 bg-primary text-white rounded-full hover:bg-primary-dark transition"
+            >
+              <ChevronLeft className="w-6 h-6" />
             </div>
           </Link>
         </div>
-      </div>
+      </form>
     </div>
   );
 };
