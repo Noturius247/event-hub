@@ -1,4 +1,5 @@
 "use client";
+import { HelpSection } from "./HelpSection";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
@@ -235,12 +236,7 @@ const SettingsPage = () => {
           </div>
         )}
 
-        {activeSection === "help" && (
-          <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h3 className="text-xl font-bold mb-4">Help & Support</h3>
-            <p>Get help and support here...</p>
-          </div>
-        )}
+        {activeSection === "help" && <HelpSection />}
       </div>
     </div>
   );
