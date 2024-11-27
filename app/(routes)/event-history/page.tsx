@@ -2,9 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { FileClock } from "lucide-react";
-import { Heading } from "@/app/(routes)/_components/heading";
 import EventGrid from "./EventGrid";
 import { Spinner } from "@/components/spinner";
+
+// Localized Heading Component for EventHistoryPage
+const LocalHeading = ({ title, description }: { title: string; description: string }) => (
+  <div>
+    <h1 className="text-2xl font-bold text-red-500">{title}</h1>
+    <p className="mt-1 text-sm text-gray-600">{description}</p>
+  </div>
+);
 
 const EventHistoryPage = () => {
   const [loading, setLoading] = useState(true);
@@ -24,9 +31,10 @@ const EventHistoryPage = () => {
       )}
       <div className={`${loading ? "blur-sm" : ""}`}>
         <div className="flex items-center gap-x-3 mr-auto pl-4">
-          <FileClock className="w-10 h-10 text-primary" />
+          <FileClock className="w-10 h-10 text-red-400" />
           <div>
-            <Heading
+            {/* Using the localized Heading component */}
+            <LocalHeading
               title="Event History"
               description="View your event participation history."
             />
