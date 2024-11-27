@@ -99,7 +99,7 @@ const UserProfile = () => {
           <div className="flex items-center space-x-3">
             <MdPerson className="w-12 h-12 text-blue-600 dark:text-blue-400" />
             <div>
-              <h1 className="text-2xl font-extrabold text-blue-600 dark:text-blue-400">
+              <h1 className="text-2xl font-extrabold text-blue-800 dark:text-white">
                 User Profile
               </h1>
               <p className="text-sm text-gray-600 dark:text-gray-400">
