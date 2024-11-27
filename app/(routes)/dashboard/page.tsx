@@ -123,8 +123,8 @@ const DashboardPage = () => {
     <div
       className={`relative p-6 min-h-screen ${
         theme === "dark"
-          ? "bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white"
-          : "bg-gradient-to-br from-white via-gray-100 to-white text-black"
+          ? "bg from-gray-900 via-black to-gray-900 text-white"
+          : "bg from-white via-gray-100 to-white text-black"
       }`}
     >
       {loading && (
@@ -141,15 +141,20 @@ const DashboardPage = () => {
           <div className="flex items-center gap-x-3">
             <LayoutDashboard
               className={`w-12 h-12 ${
-                theme === "dark" ? "text-cyan-500" : "text-blue-500"
+                theme === "dark" ? "text-blue-500" : "text-blue-500"
               }`}
             />
-            <Heading
-              title="Dashboard"
-              description="Insights into your events and performance."
-            />
+            <div>
+              <h1 className="text-4xl font-bold text-blue-800 dark:text-white">
+                Dashboard
+              </h1>
+              <p className="text-gray-600 dark:text-gray-300">
+                Insights into your events and performance.
+              </p>
+            </div>
           </div>
         </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="shadow-xl rounded-lg p-4 bg-gray-200 dark:bg-gray-800">
             <h3

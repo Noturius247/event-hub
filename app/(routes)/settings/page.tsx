@@ -115,20 +115,27 @@ const SettingsPage = () => {
     );
   }
 
-  return (
+   return (
     <div className="relative p-6 space-y-6 bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
       <div className="absolute inset-0 bg-white/50 dark:bg-black/50 backdrop-blur-md" />
       <div className="relative z-10 flex items-center gap-x-4">
-        <Settings className="w-12 h-12 text-primary" />
-        <Heading title="Settings" description="Manage your account and preferences." />
+        <Settings className="w-12 h-12 text-blue-500" />
+        <div>
+          <h1 className="text-4xl font-bold text-blue-800 dark:text-white">
+            Settings
+          </h1>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Manage your account and preferences.
+          </p>
+        </div>
       </div>
 
-      <nav className="relative z-10 flex space-x-4 border-b border-gray-300 dark:border-gray-600 pb-2">
-        {["account", "password", "notifications", "help"].map((section) => (
+            <nav className="relative z-10 flex space-x-4 border-b border-gray-300 dark:border-gray-600 pb-2">
+        {(["account", "password", "notifications", "help"] as const).map((section) => (
           <button
             key={section}
-            onClick={() => handleSectionChange(section as any)}
-            className={`py-2 px-4 rounded-md transition ${
+            onClick={() => setActiveSection(section)}
+            className={`py-2 px-4 rounded-md transition duration-200 ${
               activeSection === section
                 ? "bg-blue-500 text-white dark:bg-purple-600"
                 : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white"
@@ -139,15 +146,25 @@ const SettingsPage = () => {
         ))}
       </nav>
 
+
+
       <div className="relative z-10 space-y-6">
         {activeSection === "account" && (
           <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
             <h3 className="text-xl font-bold mb-4">Account Information</h3>
-            <p><strong>First Name:</strong> {firstName}</p>
-            <p><strong>Last Name:</strong> {lastName}</p>
-            <p><strong>Email:</strong> {user?.email || "N/A"}</p>
+            <p>
+              <strong>First Name:</strong> {firstName}
+            </p>
+            <p>
+              <strong>Last Name:</strong> {lastName}
+            </p>
+            <p>
+              <strong>Email:</strong> {user?.email || "N/A"}
+            </p>
             <div className="mt-4">
-              <label htmlFor="firstName" className="block mb-2">Edit First Name</label>
+              <label htmlFor="firstName" className="block mb-2">
+                Edit First Name
+              </label>
               <input
                 id="firstName"
                 type="text"
@@ -157,7 +174,9 @@ const SettingsPage = () => {
                 className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
                 placeholder="First Name"
               />
-              <label htmlFor="lastName" className="block mt-4 mb-2">Edit Last Name</label>
+              <label htmlFor="lastName" className="block mt-4 mb-2">
+                Edit Last Name
+              </label>
               <input
                 id="lastName"
                 type="text"
@@ -184,7 +203,9 @@ const SettingsPage = () => {
             <h3 className="text-xl font-bold mb-4">Change Password</h3>
             <form onSubmit={handleChangePassword} className="space-y-4">
               <div>
-                <label htmlFor="currentPassword" className="block mb-2">Current Password</label>
+                <label htmlFor="currentPassword" className="block mb-2">
+                  Current Password
+                </label>
                 <input
                   id="currentPassword"
                   type="password"
@@ -196,7 +217,9 @@ const SettingsPage = () => {
                 />
               </div>
               <div>
-                <label htmlFor="newPassword" className="block mb-2">New Password</label>
+                <label htmlFor="newPassword" className="block mb-2">
+                  New Password
+                </label>
                 <input
                   id="newPassword"
                   type="password"
@@ -208,7 +231,9 @@ const SettingsPage = () => {
                 />
               </div>
               <div>
-                <label htmlFor="confirmNewPassword" className="block mb-2">Confirm New Password</label>
+                <label htmlFor="confirmNewPassword" className="block mb-2">
+                  Confirm New Password
+                </label>
                 <input
                   id="confirmNewPassword"
                   type="password"
