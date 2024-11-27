@@ -3,7 +3,7 @@
 import { CalendarDays, PlusCircle } from "lucide-react";
 import { Heading } from "@/app/(routes)/_components/heading";
 import useAuthState from "@/hooks/useAuthState";
-
+import { Spinner } from "@/components/spinner";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
 import {
   add,
@@ -21,12 +21,10 @@ import {
   getFirestore,
   collection,
   getDocs,
-  getDoc,
   addDoc,
   updateDoc,
   deleteDoc,
   doc,
-  Timestamp,
 } from "firebase/firestore";
 
 interface Event {
@@ -41,22 +39,32 @@ const CalendarComponent = () => {
   const { userData, loading } = useAuthState();
   const [selectedDay, setSelectedDay] = useState(startOfToday());
   const [currentMonth, setCurrentMonth] = useState(format(startOfToday(), "MMMM yyyy"));
-  const firstDayCurrentMonth = parse(currentMonth, "MMMM yyyy", new Date());
+  const [firstDayCurrentMonth, setFirstDayCurrentMonth] = useState(
+    parse(currentMonth, "MMMM yyyy", new Date())
+  );
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [showAddEventForm, setShowAddEventForm] = useState(false);
+  const [newEvent, setNewEvent] = useState({
+    title: "",
+    description: "",
+    time: "",
+    date: format(selectedDay, "yyyy-MM-dd"),
+  });
+  const [editEventId, setEditEventId] = useState<string | null>(null);
+  const [updatedEvent, setUpdatedEvent] = useState({
+    title: "",
+    description: "",
+    time: "",
+    date: "",
+  });
+
+  const startDayOffset = getDay(firstDayCurrentMonth);
+
   const days = eachDayOfInterval({
     start: firstDayCurrentMonth,
     end: endOfMonth(firstDayCurrentMonth),
   });
-  const [events, setEvents] = useState<Event[]>([]);
-  const [loadingEvents, setLoadingEvents] = useState(true);
-  const [showAddEventForm, setShowAddEventForm] = useState(false);
-  const [newEvent, setNewEvent] = useState({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") });
-  const [editEventId, setEditEventId] = useState<string | null>(null);
-  const [updatedEvent, setUpdatedEvent] = useState({ title: "", description: "", time: "", date: "" });
-
-  const [showModal, setShowModal] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-
-  const startDayOffset = getDay(firstDayCurrentMonth);
 
   const fetchEvents = async () => {
     try {
@@ -69,7 +77,7 @@ const CalendarComponent = () => {
           id: doc.id,
           title: data.title || "Untitled Event",
           description: data.description || "No description available",
-          date: data.date || "No date provided",
+          date: data.date || "",
           time: data.time || "All day",
         };
       });
@@ -91,7 +99,12 @@ const CalendarComponent = () => {
       const eventCollection = collection(firestore, "event");
       await addDoc(eventCollection, newEvent);
       setShowAddEventForm(false);
-      setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") }); // Clear form fields
+      setNewEvent({
+        title: "",
+        description: "",
+        time: "",
+        date: format(selectedDay, "yyyy-MM-dd"),
+      });
       fetchEvents();
     } catch (error) {
       console.error("Error creating event: ", error);
@@ -159,20 +172,9 @@ const CalendarComponent = () => {
     }
   };
 
-  const previousMonth = () => {
-    const newMonth = add(firstDayCurrentMonth, { months: -1 });
-    setCurrentMonth(format(newMonth, "MMMM yyyy"));
-  };
-
-  const nextMonth = () => {
-    const newMonth = add(firstDayCurrentMonth, { months: 1 });
-    setCurrentMonth(format(newMonth, "MMMM yyyy"));
-  };
-
-  const handleJoinEvent = (eventId: string) => {
-    console.log("Selected Event ID: ", eventId);
-    setSelectedEventId(eventId);
-    setShowModal(true);
+  const isValidDate = (date: string) => {
+    const parsedDate = new Date(date);
+    return !isNaN(parsedDate.getTime());
   };
 
   const handleConfirm = async () => {
@@ -234,16 +236,18 @@ const CalendarComponent = () => {
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                onClick={previousMonth}
-                className="-my-1.5 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+                onClick={() => changeMonth(-1)}
+                className="p-2 bg-gray-200 dark:bg-gray-600 rounded-full hover:bg-gray-300 dark:hover:bg-gray-500"
+                aria-label="Previous Month"
               >
                 <span className="sr-only">Previous month</span>
                 <ChevronLeftIcon className="w-10 h-10" aria-hidden="true" />
               </button>
               <button
-                onClick={nextMonth}
                 type="button"
-                className="-my-1.5 -mr-1.5 ml-2 flex flex-none items-center justify-center p-1.5 text-gray-400 hover:text-gray-500"
+                onClick={() => changeMonth(1)}
+                className="p-2 bg-gray-200 dark:bg-gray-600 rounded-full hover:bg-gray-300 dark:hover:bg-gray-500"
+                aria-label="Next Month"
               >
                 <span className="sr-only">Next month</span>
                 <ChevronRightIcon className="w-10 h-10" aria-hidden="true" />
@@ -417,32 +421,6 @@ const CalendarComponent = () => {
           </div>
         </div>
       </div>
-
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmation</h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-6">
-              Are you sure you want to join this event?
-            </p>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={handleCancel}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-700 text-gray-900 dark:text-white rounded hover:bg-gray-400"
-              >
-                No
-              </button>
-              <button
-                onClick={handleConfirm}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-              >
-                Yes
-                
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
