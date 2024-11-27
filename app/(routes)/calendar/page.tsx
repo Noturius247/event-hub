@@ -1,7 +1,6 @@
 "use client";
 
 import { CalendarDays, PlusCircle } from "lucide-react";
-import { Heading } from "@/app/(routes)/_components/heading";
 import useAuthState from "@/hooks/useAuthState";
 import { Spinner } from "@/components/spinner";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
@@ -27,6 +26,25 @@ import {
   deleteDoc,
   doc,
 } from "firebase/firestore";
+// Heading Component
+interface HeadingProps {
+  title: string;
+  description: string;
+  titleColor?: string;
+  descriptionColor?: string;
+}
+
+const Heading: React.FC<HeadingProps> = ({
+  title,
+  description,
+  titleColor = "text-gray-900",
+  descriptionColor = "text-gray-600",
+}) => (
+  <div>
+    <h1 className={`text-2xl font-bold ${titleColor}`}>{title}</h1>
+    <p className={`mt-1 text-sm ${descriptionColor}`}>{description}</p>
+  </div>
+);
 
 interface Event {
   id: string;
@@ -232,6 +250,30 @@ const handleJoinEvent = (eventId: string) => {
   };
   ;
 
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-gray-800 text-black dark:text-gray-200 p-6">
+      {(loading || loadingEvents) && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-gray-900/70 z-50">
+          <Spinner size="lg" />
+        </div>
+      )}
+      <div className="flex items-center space-x-4 mb-8">
+        <CalendarDays className="w-16 h-16 text-yellow-500" />
+        <Heading
+          title="Calendar"
+          description="Select a date to view events"
+          titleColor="text-yellow-500"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Calendar Panel */}
+        <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
+          <div className="flex items-center justify-between">
+            <p className="text-lg font-semibold">{currentMonth}</p>
+            <div className="flex items-center space-x-4">
+
   const handleCancel = () => {
     setShowModal(false);
     console.log("Modal closed and event history added.");
@@ -251,6 +293,7 @@ const handleJoinEvent = (eventId: string) => {
               <div className="items-center ml-5 mt-12 text-xl font-bold text-primary ">{currentMonth}</div>
             </div>
             <div className="flex items-center justify-between">
+
               <button
                 type="button"
                 onClick={() => changeMonth(-1)}
@@ -289,6 +332,81 @@ const handleJoinEvent = (eventId: string) => {
               ))}
             </div>
           </div>
+
+          <div className="grid grid-cols-7 gap-1 text-xs leading-6 text-center text-gray-600 dark:text-gray-400 mt-4">
+            {["S", "M", "T", "W", "T", "F", "S"].map((day) => (
+              <div key={day}>{day}</div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-2 mt-2">
+            {Array.from({ length: startDayOffset }).map((_, index) => (
+              <div key={`blank-${index}`} className="py-2" />
+            ))}
+            {days.map((day, index) => (
+              <button
+                key={index}
+                onClick={() => setSelectedDay(day)}
+                className={`py-2 rounded-lg hover:scale-105 transition-transform ${
+                  isToday(day)
+                    ? "bg-blue-500 text-white"
+                    : "text-gray-600 dark:text-gray-300"
+                } ${
+                  isEqual(day, selectedDay)
+                    ? "ring-2 ring-blue-500"
+                    : "hover:ring-1 hover:ring-gray-300 dark:hover:ring-gray-500"
+                }`}
+              >
+                {format(day, "d")}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Events Panel */}
+        <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              Events on {format(selectedDay, "MMMM do yyyy")}
+            </h2>
+            <PlusCircle
+              className="w-6 h-6 text-blue-500 cursor-pointer hover:scale-110 transition-transform"
+              onClick={() => setShowAddEventForm(!showAddEventForm)}
+            />
+          </div>
+          {showAddEventForm && (
+            <div className="p-4 mt-4 bg-gray-100 dark:bg-gray-600 rounded-lg">
+              <h3 className="text-lg font-semibold">Add New Event</h3>
+              <label htmlFor="title" className="block mt-2">
+                Event Title
+              </label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                value={newEvent.title}
+                onChange={handleInputChange}
+                className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+              />
+              <label htmlFor="description" className="block mt-2">
+                Event Description
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                value={newEvent.description}
+                onChange={handleInputChange}
+                className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
+              />
+              <label htmlFor="date" className="block mt-2">
+                Event Date
+              </label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                value={newEvent.date}
+                onChange={handleInputChange}
+                className="w-full p-2 mt-1 bg-gray-100 dark:bg-gray-700 rounded"
           <div className="md:pl-14">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold dark:text-gray-300 text-gray-900 ">Events on {format(selectedDay, "MMMM do yyyy")}</h2>
