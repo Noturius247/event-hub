@@ -1,7 +1,6 @@
 "use client";
 
 import { CalendarDays, PlusCircle } from "lucide-react";
-import { Heading } from "@/app/(routes)/_components/heading";
 import useAuthState from "@/hooks/useAuthState";
 import { Spinner } from "@/components/spinner";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/solid";
@@ -26,6 +25,25 @@ import {
   deleteDoc,
   doc,
 } from "firebase/firestore";
+// Heading Component
+interface HeadingProps {
+  title: string;
+  description: string;
+  titleColor?: string;
+  descriptionColor?: string;
+}
+
+const Heading: React.FC<HeadingProps> = ({
+  title,
+  description,
+  titleColor = "text-gray-900",
+  descriptionColor = "text-gray-600",
+}) => (
+  <div>
+    <h1 className={`text-2xl font-bold ${titleColor}`}>{title}</h1>
+    <p className={`mt-1 text-sm ${descriptionColor}`}>{description}</p>
+  </div>
+);
 
 interface Event {
   id: string;
@@ -173,11 +191,16 @@ const CalendarComponent = () => {
         </div>
       )}
       <div className="flex items-center space-x-4 mb-8">
-        <CalendarDays className="w-16 h-16 text-blue-500" />
-        <Heading title="Calendar" description="Select a date to view events" />
+        <CalendarDays className="w-16 h-16 text-yellow-500" />
+        <Heading
+          title="Calendar"
+          description="Select a date to view events"
+          titleColor="text-yellow-500"
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Calendar Panel */}
         <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
           <div className="flex items-center justify-between">
             <p className="text-lg font-semibold">{currentMonth}</p>
@@ -229,6 +252,7 @@ const CalendarComponent = () => {
           </div>
         </div>
 
+        {/* Events Panel */}
         <div className="p-6 bg-gray-200 dark:bg-gray-700 rounded-xl shadow-lg">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">

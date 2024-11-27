@@ -70,7 +70,7 @@ export const Sidebar = () => {
           />
           <Image
             alt="Logo"
-            src="/logo-dark.svg"
+            src="/logo.svg"
             width={150}
             height={150}
             className="hidden dark:block"
