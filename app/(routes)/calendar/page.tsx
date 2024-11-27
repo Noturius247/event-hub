@@ -20,7 +20,6 @@ import {
   getFirestore,
   collection,
   getDocs,
-  getDoc,
   addDoc,
   updateDoc,
   deleteDoc,
@@ -150,21 +149,6 @@ const CalendarComponent = () => {
     });
   };
 
-  const changeMonth = (offset: number) => { // Add changeMonth function
-    const newDate = add(firstDayCurrentMonth, { months: offset });
-    setFirstDayCurrentMonth(newDate);
-    setCurrentMonth(format(newDate, "MMMM yyyy"));
-  };
-
-const [selectedEventId, setSelectedEventId] = useState<string | null>(null); // Add state for selectedEventId
-const [showModal, setShowModal] = useState(false);
-
-const handleJoinEvent = (eventId: string) => {
-  console.log("Selected Event ID: ", eventId);
-  setSelectedEventId(eventId);
-  setShowModal(true);
-};
-
   const addEventToHistory = async (eventTitle: string, eventDescription: string, eventDate: string, email: string) => {
     const firestore = getFirestore();
     const eventHistoryRef = collection(firestore, "eventHistory");
@@ -211,7 +195,6 @@ const handleJoinEvent = (eventId: string) => {
     return !isNaN(parsedDate.getTime());
   };
 
-  
   const handleConfirm = async () => {
 
     if (!selectedEventId || !userData) {
@@ -467,7 +450,7 @@ const handleJoinEvent = (eventId: string) => {
             {events.length > 0 ? (
               <ul className="space-y-4 mt-4">
                 {events
-                   .filter(event => {
+                  .filter(event => {
                     const eventDate = new Date(event.date);
                     return !isNaN(eventDate.getTime()) && format(eventDate, "yyyy-MM-dd") === format(selectedDay, "yyyy-MM-dd");
                   })
@@ -492,14 +475,14 @@ const handleJoinEvent = (eventId: string) => {
                             onChange={handleUpdateChange}
                             className="w-full p-2 mt-1 border rounded"
                           />
-                          <label htmlFor="date" className="block mt-2 text-3xl">Date</label>
+                          <label htmlFor="date" className="block mt-2">Date</label>
                           <input
                             type="date"
                             id="date"
                             name="date"
                             value={updatedEvent.date}
                             onChange={handleUpdateChange} 
-                            className="w-full p-2 mt-1 mb-5 border rounded"
+                            className="w-full p-2 mt-1 border rounded"
                           />
                           <label htmlFor="time" className="block mt-2">Time</label>
                           <input
@@ -555,33 +538,7 @@ const handleJoinEvent = (eventId: string) => {
             )}
           </div>
         </div>
-      </div> 
-      
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-75 z-50">
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmation</h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-6">
-              Are you sure you want to join this event?
-            </p>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={handleCancel}
-                className="px-4 py-2 bg-gray-300 dark:bg-gray-700 text-gray-900 dark:text-white rounded hover:bg-gray-400"
-              >
-                No
-              </button>
-              <button
-                onClick={handleConfirm}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-              >
-                Yes
-                
-              </button>
-            </div>
-          </div>
-        </div>
-      )} 
+      </div>
     </div>
   );
 };
