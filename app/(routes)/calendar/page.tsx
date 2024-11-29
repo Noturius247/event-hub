@@ -16,7 +16,7 @@ import {
   startOfToday,
 } from "date-fns";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   getFirestore,
   collection,
@@ -71,7 +71,8 @@ const CalendarComponent = () => {
     end: endOfMonth(firstDayCurrentMonth),
   });
 
-  const fetchEvents = async () => {
+  // Fetch events from Firestore
+  const fetchEvents = useCallback(async () => {
     try {
       setLoadingEvents(true);
       const eventCollection = collection(firestore, "event");
@@ -92,11 +93,11 @@ const CalendarComponent = () => {
     } finally {
       setLoadingEvents(false);
     }
-  };
+  }, [firestore]);
 
   useEffect(() => {
     fetchEvents();
-  }, [currentMonth]);
+  }, [fetchEvents, currentMonth]);
 
   const createEvent = async () => {
     try {
@@ -158,7 +159,7 @@ const CalendarComponent = () => {
       if (event) {
         const eventHistoryCollection = collection(firestore, "eventHistory");
 
-        // Adding the selected event to eventHistory
+        // Add the selected event to the eventHistory collection
         await addDoc(eventHistoryCollection, {
           title: event.title,
           description: event.description,
