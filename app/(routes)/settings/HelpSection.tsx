@@ -54,7 +54,7 @@ export const HelpSection = () => {
           <p>
             Reach us by email at{" "}
             <a href="mailto:cit.official.eventhub.com" className="text-blue-600 hover:underline">
-              cit.official.eventhub.com
+              cit.official.eventhub@gmail.com
             </a>{" "}
             or call us at <span className="text-blue-600">+63-969-220-0699</span>.
           </p>

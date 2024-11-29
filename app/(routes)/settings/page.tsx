@@ -1,5 +1,6 @@
 "use client";
 import { HelpSection } from "./HelpSection";
+import { Notification } from "./Notification";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
@@ -20,7 +21,9 @@ const SettingsPage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState<"account" | "password" | "notifications" | "help">("account");
+  const [activeSection, setActiveSection] = useState<
+    "account" | "password" | "notifications" | "help"
+  >("account");
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -64,7 +67,10 @@ const SettingsPage = () => {
     try {
       const user = auth.currentUser;
       if (user && user.email) {
-        const credential = EmailAuthProvider.credential(user.email, currentPassword);
+        const credential = EmailAuthProvider.credential(
+          user.email,
+          currentPassword
+        );
         await reauthenticateWithCredential(user, credential);
         await updatePassword(user, newPassword);
         setMessage("Password changed successfully!");
@@ -83,7 +89,9 @@ const SettingsPage = () => {
     }
   };
 
-  const handleSectionChange = (section: "account" | "password" | "notifications" | "help") => {
+  const handleSectionChange = (
+    section: "account" | "password" | "notifications" | "help"
+  ) => {
     setActiveSection(section);
   };
 
@@ -229,13 +237,7 @@ const SettingsPage = () => {
           </div>
         )}
 
-        {activeSection === "notifications" && (
-          <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h3 className="text-xl font-bold mb-4">Notification Preferences</h3>
-            <p>Manage your notification settings here...</p>
-          </div>
-        )}
-
+        {activeSection === "notifications" && <Notification />}
         {activeSection === "help" && <HelpSection />}
       </div>
     </div>
