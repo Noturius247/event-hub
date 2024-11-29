@@ -10,6 +10,7 @@ interface Event {
   overview: string;
   attendees: number;
 }
+//11-29-2024 EventList.
 
 interface EventWithFeedbackCount extends Event {
   feedbackCount: number;
