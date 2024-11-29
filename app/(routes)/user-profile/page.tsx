@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, doc, updateDoc, addDoc } from "firebase/firestore";
 import Image from "next/image";
 import { FaUserCircle } from "react-icons/fa";
-import { MdPerson } from "react-icons/md"; // Icon for upper left
+import { MdPerson } from "react-icons/md";
 import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
 import { format } from "date-fns";
@@ -15,6 +15,13 @@ interface Event {
   description: string;
   date: string;
   time?: string;
+}
+
+interface Notification {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -30,7 +37,7 @@ const UserProfile = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [eventsToday, setEventsToday] = useState<Event[]>([]);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,18 +70,26 @@ const UserProfile = () => {
         setEventsToday(todayEvents);
 
         const notificationCollection = collection(firestore, "notifications");
-        const activityCollection = collection(firestore, "recentActivities");
-        const [notificationsData, activitiesData] = await Promise.all([
-          getDocs(notificationCollection),
-          getDocs(activityCollection),
-        ]);
+        const notificationsSnapshot = await getDocs(notificationCollection);
+        const fetchedNotifications = notificationsSnapshot.docs.map((doc) => {
+          const data = doc.data() as Partial<Notification>;
+          return {
+            id: doc.id,
+            title: data.title || "No Title",
+            description: data.description || "No Description",
+            date: data.date || format(new Date(), "yyyy-MM-dd"),
+          };
+        });
 
-        setNotifications(
-          notificationsData.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
-        );
-        setRecentActivities(
-          activitiesData.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
-        );
+        setNotifications(fetchedNotifications);
+
+        const activityCollection = collection(firestore, "recentActivities");
+        const activitiesSnapshot = await getDocs(activityCollection);
+        const activities = activitiesSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setRecentActivities(activities);
       }
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -87,6 +102,20 @@ const UserProfile = () => {
     fetchUserData();
   }, [fetchUserData]);
 
+  const addNotification = async () => {
+    try {
+      const notification = {
+        title: "New Notification",
+        description: "This is a test notification.",
+        date: format(new Date(), "yyyy-MM-dd"),
+      };
+      await addDoc(collection(firestore, "notifications"), notification);
+      fetchUserData();
+    } catch (error) {
+      console.error("Error adding notification:", error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
       {loading ? (
@@ -95,7 +124,6 @@ const UserProfile = () => {
         </div>
       ) : (
         <div className="max-w-6xl mx-auto p-8 space-y-8">
-          {/* Header */}
           <div className="flex items-center space-x-3">
             <MdPerson className="w-12 h-12 text-blue-600 dark:text-blue-400" />
             <div>
@@ -108,7 +136,6 @@ const UserProfile = () => {
             </div>
           </div>
 
-          {/* Profile Section */}
           <Card title="Your Profile">
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
@@ -199,7 +226,6 @@ const UserProfile = () => {
             </div>
           </Card>
 
-          {/* Events Today */}
           <Card title="Events Today">
             {eventsToday.length > 0 ? (
               <ul className="space-y-4">
@@ -216,7 +242,6 @@ const UserProfile = () => {
             )}
           </Card>
 
-          {/* Notifications */}
           <Card title="Notifications">
             {notifications.length > 0 ? (
               <ul className="space-y-4">
@@ -224,15 +249,21 @@ const UserProfile = () => {
                   <li key={notification.id} className="border-b pb-4">
                     <h4 className="font-bold">{notification.title}</h4>
                     <p>{notification.description}</p>
+                    <p className="text-xs text-gray-500">{notification.date}</p>
                   </li>
                 ))}
               </ul>
             ) : (
               <p>No notifications available.</p>
             )}
+            <button
+              onClick={addNotification}
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:scale-105"
+            >
+              Add Test Notification
+            </button>
           </Card>
 
-          {/* Recent Activities */}
           <Card title="Recent Activities">
             {recentActivities.length > 0 ? (
               <ul className="space-y-4">
