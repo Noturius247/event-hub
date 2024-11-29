@@ -76,7 +76,7 @@ export const Notification: React.FC = () => {
     const interval = setInterval(checkNotificationTime, 10000); // Check every 10 seconds
 
     return () => clearInterval(interval); // Cleanup interval when component unmounts
-  }, [notificationTime, notificationsEnabled]);
+  }, [checkNotificationTime, notificationTime, notificationsEnabled]);
 
   if (loading) {
     return <div>Loading...</div>;

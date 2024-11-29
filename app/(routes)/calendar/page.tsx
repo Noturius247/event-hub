@@ -12,7 +12,7 @@ import {
   isEqual,
   isToday,
   parse,
-  parseISO, // Add this
+  parseISO,
   startOfToday,
 } from "date-fns";
 
@@ -33,6 +33,7 @@ interface Event {
   description: string;
   date: string;
   time?: string;
+  label?: string; // Added label field
 }
 
 const CalendarComponent = () => {
@@ -49,6 +50,7 @@ const CalendarComponent = () => {
     description: "",
     time: "",
     date: format(selectedDay, "yyyy-MM-dd"),
+    label: "",
   });
   const [editEventId, setEditEventId] = useState<string | null>(null);
   const [updatedEvent, setUpdatedEvent] = useState({
@@ -56,6 +58,7 @@ const CalendarComponent = () => {
     description: "",
     time: "",
     date: "",
+    label: "",
   });
   const [showModal, setShowModal] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -81,6 +84,7 @@ const CalendarComponent = () => {
           description: data.description || "No description available",
           date: data.date || "",
           time: data.time || "All day",
+          label: data.label || "No label",
         };
       });
       setEvents(eventList);
@@ -101,19 +105,25 @@ const CalendarComponent = () => {
       const eventCollection = collection(firestore, "event");
       await addDoc(eventCollection, newEvent);
       setShowAddEventForm(false);
-      setNewEvent({ title: "", description: "", time: "", date: format(selectedDay, "yyyy-MM-dd") });
+      setNewEvent({
+        title: "",
+        description: "",
+        time: "",
+        date: format(selectedDay, "yyyy-MM-dd"),
+        label: "",
+      });
       fetchEvents();
     } catch (error) {
       console.error("Error creating event: ", error);
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setNewEvent((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleUpdateChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleUpdateChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setUpdatedEvent((prev) => ({ ...prev, [name]: value }));
   };
@@ -130,6 +140,7 @@ const CalendarComponent = () => {
       const eventDoc = doc(firestore, "event", id);
       await updateDoc(eventDoc, updatedEvent);
       setEditEventId(null);
+      setUpdatedEvent({ title: "", description: "", time: "", date: "", label: "" });
       fetchEvents();
     } catch (error) {
       console.error("Error updating event: ", error);
@@ -157,6 +168,7 @@ const CalendarComponent = () => {
     if (event) {
       console.log("Joined event:", event);
     }
+    setSelectedEventId(null);
     setShowModal(false);
   };
 
@@ -165,69 +177,81 @@ const CalendarComponent = () => {
     setShowModal(false);
   };
 
+  const handleEditEvent = (event: Event) => {
+    setEditEventId(event.id);
+    setUpdatedEvent({
+      title: event.title,
+      description: event.description,
+      time: event.time || "",
+      date: event.date,
+      label: event.label || "",
+    });
+  };
+
   return (
     <div className="min-h-screen bg from-gray-100 via-gray-200 to-white dark:from-gray-800 dark:via-gray-900 dark:to-black text-black dark:text-white">
       {loadingEvents && <Spinner size="lg" />}
       <div className="max-w-7xl mx-auto p-6">
-      <div className="mb-8">
-  <div className="flex items-center">
-    <CalendarDays className="w-12 h-12 text-blue-500 mr-4" />
-    <div>
-      <h1 className="text-4xl font-bold text-blue-800 dark:text-white">My Calendar</h1>
-      <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-         Select a date to view events.
-      </p>
-    </div>
-  </div>
-
-
-        </div>
-        {/* Calendar Panel */}
-          <div className="mb-6 shadow-xl rounded-lg bg-gradient-to-r from-blue-700 to-blue-900 p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-3xl font-bold text-white">{currentMonth}</h2>
-              <div className="flex space-x-4">
-                <button
-                  onClick={() => changeMonth(-1)}
-                  title="Previous Month"
-                  className="p-2"
-                >
-                  <ChevronLeftIcon className="w-8 h-8 text-white" />
-                </button>
-                <button
-                  onClick={() => changeMonth(1)}
-                  title="Next Month"
-                  className="p-2"
-                >
-                  <ChevronRightIcon className="w-8 h-8 text-white" />
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-7 text-center mt-4 text-white">
-              {["S", "M", "T", "W", "T", "F", "S"].map((day) => (
-                <div key={day} className="font-semibold">
-                  {day}
-                </div>
-              ))}
-              {Array.from({ length: startDayOffset }).map((_, index) => (
-                <div key={`blank-${index}`} />
-              ))}
-              {days.map((day) => (
-                <button
-                  key={day.toString()}
-                  onClick={() => setSelectedDay(day)}
-                  className={`py-2 transition-all duration-200 rounded-lg ${
-                    isToday(day) ? "bg-blue-600 text-white" : ""
-                  } ${
-                    isEqual(day, selectedDay) ? "ring-4 ring-blue-300" : "hover:bg-blue-400"
-                  }`}
-                >
-                  {format(day, "d")}
-                </button>
-              ))}
+        <div className="mb-8">
+          <div className="flex items-center">
+            <CalendarDays className="w-12 h-12 text-blue-500 mr-4" />
+            <div>
+              <h1 className="text-4xl font-bold text-blue-800 dark:text-white">My Calendar</h1>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Select a date to view events.
+              </p>
             </div>
           </div>
+        </div>
 
+        {/* Calendar Panel */}
+        <div className="mb-6 shadow-xl rounded-lg bg-gradient-to-r from-blue-700 to-blue-900 p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold text-white">{currentMonth}</h2>
+            <div className="flex space-x-4">
+              <button
+                onClick={() => changeMonth(-1)}
+                title="Previous Month"
+                aria-label="Go to previous month"
+                className="p-2"
+              >
+                <ChevronLeftIcon className="w-8 h-8 text-white" />
+              </button>
+              <button
+                onClick={() => changeMonth(1)}
+                title="Next Month"
+                aria-label="Go to next month"
+                className="p-2"
+              >
+                <ChevronRightIcon className="w-8 h-8 text-white" />
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-7 text-center mt-4 text-white">
+            {["S", "M", "T", "W", "T", "F", "S"].map((day) => (
+              <div key={day} className="font-semibold">
+                {day}
+              </div>
+            ))}
+            {Array.from({ length: startDayOffset }).map((_, index) => (
+              <div key={`blank-${index}`} />
+            ))}
+            {days.map((day) => (
+              <button
+                key={day.toString()}
+                onClick={() => setSelectedDay(day)}
+                aria-label={`Select ${format(day, "MMMM do yyyy")}`}
+                className={`py-2 transition-all duration-200 rounded-lg ${
+                  isToday(day) ? "bg-blue-600 text-white" : ""
+                } ${
+                  isEqual(day, selectedDay) ? "ring-4 ring-blue-300" : "hover:bg-blue-400"
+                }`}
+              >
+                {format(day, "d")}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Events Panel */}
         <div className="p-6 shadow-xl rounded-lg bg-white dark:bg-gray-800">
@@ -238,6 +262,7 @@ const CalendarComponent = () => {
             <div
               className="w-8 h-8 text-blue-500 cursor-pointer hover:scale-110 transition-transform"
               title="Add New Event"
+              aria-label="Add new event"
               onClick={() => setShowAddEventForm(!showAddEventForm)}
             >
               <PlusCircle />
@@ -304,8 +329,27 @@ const CalendarComponent = () => {
                   className="block w-full p-3 border rounded mt-2 shadow-md dark:bg-gray-900 dark:text-white"
                 />
               </div>
+              <div className="form-group">
+                <label htmlFor="label" className="block font-medium text-gray-700 dark:text-gray-300">
+                  Event Label
+                </label>
+                <select
+                  id="label"
+                  name="label"
+                  value={newEvent.label}
+                  onChange={handleInputChange}
+                  className="block w-full p-3 border rounded mt-2 shadow-md dark:bg-gray-900 dark:text-white"
+                >
+                  <option value="">Select a label</option>
+                  <option value="Work">Work</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
               <button
                 onClick={createEvent}
+                aria-label="Save new event"
                 className="px-6 py-3 mt-4 bg-gradient-to-r from-green-400 to-blue-500 text-white rounded hover:shadow-lg transition-all duration-200"
               >
                 Add Event
@@ -328,9 +372,6 @@ const CalendarComponent = () => {
                   return false;
                 }
               })
-              
-              
-              
               .map((event) => (
                 <li
                   key={event.id}
@@ -396,8 +437,27 @@ const CalendarComponent = () => {
                           className="block w-full p-3 border rounded mt-2 shadow-md dark:bg-gray-900 dark:text-white"
                         />
                       </div>
+                      <div className="form-group">
+                        <label htmlFor="label" className="block font-medium text-gray-700 dark:text-gray-300">
+                          Event Label
+                        </label>
+                        <select
+                          id="label"
+                          name="label"
+                          value={updatedEvent.label}
+                          onChange={handleUpdateChange}
+                          className="block w-full p-3 border rounded mt-2 shadow-md dark:bg-gray-900 dark:text-white"
+                        >
+                          <option value="">Select a label</option>
+                          <option value="Work">Work</option>
+                          <option value="Personal">Personal</option>
+                          <option value="Meeting">Meeting</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
                       <button
                         onClick={() => saveUpdatedEvent(event.id)}
+                        aria-label="Save updated event"
                         className="px-6 py-3 mt-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded hover:shadow-lg transition-all duration-200"
                       >
                         Save
@@ -406,29 +466,30 @@ const CalendarComponent = () => {
                   ) : (
                     <>
                       <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200">
-                        {event.title}
+                        {event.title} ({event.label})
                       </h3>
-                      <p className="text-gray-600 dark:text-gray-400">
-                        {event.description}
-                      </p>
+                      <p className="text-gray-600 dark:text-gray-400">{event.description}</p>
                       <p className="text-gray-700 dark:text-gray-300">
                         {event.date} {event.time}
                       </p>
                       <div className="flex space-x-4 mt-2">
                         <button
-                          onClick={() => setEditEventId(event.id)}
+                          onClick={() => handleEditEvent(event)}
+                          aria-label="Edit event"
                           className="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => deleteEvent(event.id)}
+                          aria-label="Delete event"
                           className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
                         >
                           Delete
                         </button>
                         <button
                           onClick={() => handleJoinEvent(event.id)}
+                          aria-label="Join event"
                           className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
                         >
                           Join
@@ -446,21 +507,21 @@ const CalendarComponent = () => {
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200">
-              Confirmation
-            </h2>
+            <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200">Confirmation</h2>
             <p className="text-gray-600 dark:text-gray-400 mt-2">
               Are you sure you want to join this event?
             </p>
             <div className="flex justify-end space-x-4 mt-6">
               <button
                 onClick={handleCancel}
+                aria-label="Cancel joining event"
                 className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 transition-colors"
               >
                 No
               </button>
               <button
                 onClick={handleConfirm}
+                aria-label="Confirm joining event"
                 className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
               >
                 Yes
