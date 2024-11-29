@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+  } from '@/components/ui/dialog';
 import { addDoc, collection } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 
@@ -40,7 +42,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
       await addDoc(collection(firestore, 'eventFeedback'), {
         eventId,
         ...feedback,
-        submittedAt: new Date(),
+        submittedAt: new Date().toISOString(),
       });
       onClose();
     } catch (error) {
@@ -77,7 +79,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
         <DialogHeader className="flex-shrink-0">
           <DialogTitle>Event Feedback</DialogTitle>
         </DialogHeader>
-
+        
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
           <form id="feedback-form" onSubmit={handleSubmit} className="space-y-6">
             <div>
@@ -85,7 +87,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
               <RadioGroup
                 options={['Excellent', 'Good', 'Average', 'Poor']}
                 value={feedback.overallExperience}
-                onChange={(value) => setFeedback((prev) => ({ ...prev, overallExperience: value }))}
+                onChange={(value) => setFeedback(prev => ({ ...prev, overallExperience: value }))}
                 name="overallExperience"
               />
             </div>
@@ -95,7 +97,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
               <RadioGroup
                 options={['Excellent', 'Good', 'Average', 'Poor']}
                 value={feedback.venueRating}
-                onChange={(value) => setFeedback((prev) => ({ ...prev, venueRating: value }))}
+                onChange={(value) => setFeedback(prev => ({ ...prev, venueRating: value }))}
                 name="venueRating"
               />
             </div>
@@ -105,7 +107,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
               <RadioGroup
                 options={['Excellent', 'Good', 'Average', 'Poor']}
                 value={feedback.speakerRating}
-                onChange={(value) => setFeedback((prev) => ({ ...prev, speakerRating: value }))}
+                onChange={(value) => setFeedback(prev => ({ ...prev, speakerRating: value }))}
                 name="speakerRating"
               />
             </div>
@@ -120,7 +122,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
                       name="attendanceReason"
                       value={reason}
                       checked={feedback.attendanceReason === reason}
-                      onChange={() => setFeedback((prev) => ({ ...prev, attendanceReason: reason as Reason }))}
+                      onChange={() => setFeedback(prev => ({ ...prev, attendanceReason: reason as Reason }))}
                       className="form-radio"
                     />
                     <span>{reason}</span>
@@ -133,7 +135,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
                   placeholder="Please specify"
                   className="mt-2 w-full p-2 border rounded"
                   value={feedback.otherReason || ''}
-                  onChange={(e) => setFeedback((prev) => ({ ...prev, otherReason: e.target.value }))}
+                  onChange={(e) => setFeedback(prev => ({ ...prev, otherReason: e.target.value }))}
                 />
               )}
             </div>
