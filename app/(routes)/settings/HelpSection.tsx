@@ -30,7 +30,7 @@ export const HelpSection = () => {
           setFeedback(""); // Reset input
         },
         (error) => {
-          console.error("FAILED...", error);
+          console.error("FAILED...", error);  
         }
       );
   };
