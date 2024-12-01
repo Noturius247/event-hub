@@ -1,37 +1,23 @@
 "use client";
 
-import { HelpSection } from "./HelpSection";
-import { Notification } from "app/(routes)/settings/Notification";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import type { User } from "firebase/auth";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { Settings } from "lucide-react";
-import {
-  reauthenticateWithCredential,
-  EmailAuthProvider,
-  updatePassword,
-} from "firebase/auth";
 import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
 import { Heading } from "@/app/(routes)/_components/heading";
-import { Button } from "@/components/ui/button";
+import { Account } from "./Account";
+import { Notification } from "app/(routes)/settings/Notification";
+import { HelpSection } from "./HelpSection";
 
 const SettingsPage = () => {
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState<
-    "account" | "password" | "notifications" | "help"
-  >("account");
-  const [firstName, setFirstName] = useState<string>("");
-  const [lastName, setLastName] = useState<string>("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<"account" | "password" | "notifications" | "help">("account");
 
   const router = useRouter();
 
@@ -43,8 +29,6 @@ const SettingsPage = () => {
         if (userDoc.exists()) {
           const userData = userDoc.data();
           setUserName(`${userData.firstName} ${userData.lastName}`);
-          setFirstName(userData.firstName);
-          setLastName(userData.lastName);
         }
       } else {
         router.push("/sign-in");
@@ -54,67 +38,6 @@ const SettingsPage = () => {
 
     return () => unsubscribe();
   }, [router]);
-
-  const handleChangePassword = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    setMessage(null);
-
-    if (newPassword !== confirmNewPassword) {
-      setError("New passwords do not match.");
-      return;
-    }
-
-    try {
-      const user = auth.currentUser;
-      if (user && user.email) {
-        const credential = EmailAuthProvider.credential(
-          user.email,
-          currentPassword
-        );
-        await reauthenticateWithCredential(user, credential);
-        await updatePassword(user, newPassword);
-        setMessage("Password changed successfully!");
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmNewPassword("");
-      } else {
-        setError("No user is currently signed in.");
-      }
-    } catch (error) {
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("An unknown error occurred.");
-      }
-    }
-  };
-
-  const handleSectionChange = (
-    section: "account" | "password" | "notifications" | "help"
-  ) => {
-    setActiveSection(section);
-  };
-
-  const handleSaveChanges = async () => {
-    if (user) {
-      try {
-        const userRef = doc(firestore, "users", user.uid);
-        await updateDoc(userRef, {
-          firstName: firstName,
-          lastName: lastName,
-        });
-        setUserName(`${firstName} ${lastName}`);
-      } catch (error) {
-        console.error("Error updating profile:", error);
-      }
-    }
-  };
-
-  const handleCancelChanges = () => {
-    setFirstName(userName?.split(" ")[0] || "");
-    setLastName(userName?.split(" ")[1] || "");
-  };
 
   if (loading) {
     return (
@@ -137,7 +60,7 @@ const SettingsPage = () => {
         {["account", "password", "notifications", "help"].map((section) => (
           <button
             key={section}
-            onClick={() => handleSectionChange(section as any)}
+            onClick={() => setActiveSection(section as any)}
             className={`py-2 px-4 rounded-md transition ${
               activeSection === section
                 ? "bg-blue-500 text-white dark:bg-purple-600"
@@ -151,73 +74,7 @@ const SettingsPage = () => {
 
       <div className="relative z-10 space-y-6">
         {activeSection === "account" && (
-          <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h3 className="text-xl font-bold mb-4">Account Information</h3>
-            <div>
-              <label htmlFor="firstName">First Name</label>
-              <input
-                id="firstName"
-                type="text" // Valid input type
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-              />
-            </div>
-            <div className="mt-4">
-              <label htmlFor="lastName">Last Name</label>
-              <input
-                id="lastName"
-                type="text" // Valid input type
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-              />
-            </div>
-          </div>
-        )}
-        {activeSection === "password" && (
-          <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
-            <h3 className="text-xl font-bold mb-4">Change Password</h3>
-            <form onSubmit={handleChangePassword}>
-              <div>
-                <label htmlFor="currentPassword">Current Password</label>
-                <input
-                  id="currentPassword"
-                  type="password" // Valid input type
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-                />
-              </div>
-              <div className="mt-4">
-                <label htmlFor="newPassword">New Password</label>
-                <input
-                  id="newPassword"
-                  type="password" // Valid input type
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-                />
-              </div>
-              <div className="mt-4">
-                <label htmlFor="confirmNewPassword">Confirm New Password</label>
-                <input
-                  id="confirmNewPassword"
-                  type="password" // Valid input type
-                  value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
-                />
-              </div>
-              {error && <p className="text-red-500">{error}</p>}
-              {message && <p className="text-green-500">{message}</p>}
-              <div className="mt-4">
-                <Button type="submit" className="bg-blue-500 hover:bg-blue-600">
-                  Change Password
-                </Button>
-              </div>
-            </form>
-          </div>
+          <Account user={user} userName={userName} setUserName={setUserName} />
         )}
         {activeSection === "notifications" && <Notification />}
         {activeSection === "help" && <HelpSection />}
