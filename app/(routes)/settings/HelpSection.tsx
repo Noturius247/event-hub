@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import emailjs from "emailjs-com";
 import { addDoc, collection } from "firebase/firestore"; // Import Firestore functions
 import { getFirestore } from "firebase/firestore"; // Import firestore from your config file
 
@@ -7,23 +8,31 @@ export const HelpSection = () => {
 
   const firestore = getFirestore();
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!feedback.trim()) {
       alert("Please enter your feedback.");
       return;
     }
-
-    try {
-      await addDoc(collection(firestore, "faqFeedback"), {
-        feedback,
-        timestamp: new Date(), // optional
-      });
-     
-      setFeedback(""); // Reset input
-    } catch (error) {
-      console.error("Error submitting feedback: ", error);
-    
-    }
+  
+    emailjs
+      .send(
+        "service_h750nv6", // Replace with your EmailJS service ID
+        "template_vh0udak", // Replace with your EmailJS template ID
+        { from_name: "User", // Replace with dynamic user input if available
+          message: feedback, // Pass the feedback as `message`
+          to_name: "EventHub", // Optional, matches {{to_name}} in your template }, // Data to send
+        },
+        "IEej5j-Bxu4chfoAF" // Replace with your EmailJS user ID
+      )
+      .then(
+        (response) => {
+          console.log("SUCCESS!", response.status, response.text);
+          setFeedback(""); // Reset input
+        },
+        (error) => {
+          console.error("FAILED...", error);
+        }
+      );
   };
 
   return (
