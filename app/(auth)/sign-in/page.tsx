@@ -1,150 +1,66 @@
-"use client";
+"use client";  // Mark this file as a Client Component
 
-import Link from "next/link";
-import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { ChevronRight } from "lucide-react";
-import Image from "next/image";
+import { ModeToggle } from "@/components/mode-toggle";  // Import your ModeToggle component (fix path)
+import { useRouter } from "next/router"; // Use next/router for client-side navigation (fix import)
+import { useState } from "react"; // Import useState for handling loading state
 
-import { auth, firestore } from "@/firebase/config";
-import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/mode-toggle";
+export default function Page() {
+  const router = useRouter(); // Initialize useRouter
+  const [userLoading, setUserLoading] = useState(false); // State for user login loading
+  const [adminLoading, setAdminLoading] = useState(false); // State for admin login loading
 
-const SignInPage = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+  // Function to handle user login navigation
+  const handleUserLogin = () => {
+    setUserLoading(true);  // Set user loading to true
+    router.push("/auth/sign-in/user"); // Navigate to user login page (user.tsx)
+  };
 
-  const handleSignIn = async (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
-
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      if (user.emailVerified) {
-        const registrationData = localStorage.getItem("registrationData");
-        const { firstName = "", lastName = "" } = registrationData ? JSON.parse(registrationData) : {};
-
-        const userDocRef = doc(firestore, "users", user.uid);
-        const userDoc = await getDoc(userDocRef);
-
-        if (!userDoc.exists()) {
-          await setDoc(userDocRef, { firstName, lastName, email: user.email, role: "user" });
-        }
-
-        router.push("/dashboard");
-      } else {
-        setError("Please verify your email before logging in.");
-      }
-    } catch (error) {
-      if (error instanceof Error) {
-        if (error.message.includes("wrong-password")) setError("Incorrect password.");
-        else if (error.message.includes("user-not-found")) setError("No account found with this email.");
-        else setError("An unknown error occurred.");
-      } else {
-        setError("An unknown error occurred.");
-      }
-    }
+  // Function to handle admin login navigation
+  const handleAdminLogin = () => {
+    setAdminLoading(true);  // Set admin loading to true
+    router.push("/auth/sign-in/admin"); // Navigate to admin login page (admin.tsx)
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-transparent via-gray-100 to-transparent dark:via-gray-900 text-black dark:text-white transition-colors duration-300">
-      {/* Sign-in Form */}
-      <form
-        onSubmit={handleSignIn}
-        className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
-      >
-        <div className="absolute top-4 right-4">
-          <ModeToggle />
-        </div>
+    <div className="min-h-screen flex flex-col justify-center items-center bg-transparent text-white dark:text-black transition-colors duration-300 relative">
+      {/* ModeToggle */}
+      <div className="absolute top-0 right-0 m-4">
+        <ModeToggle />
+      </div>
 
-        {/* Logo */}
-        <Link href="/" passHref>
-          <div className="w-full flex justify-center mb-6">
-            <Image
-              src="/logodark.svg"
-              alt="Event Hub Logo"
-              width={120}
-              height={0}
-              className="object-contain"
-            />
-          </div>
-        </Link>
+      {/* Main Content */}
+      <div className="flex flex-col items-center justify-center p-10 bg-transparent backdrop-blur-lg rounded-3xl shadow-2xl border border-white/20 dark:border-gray-200">
+        {/* Title */}
+        <h1 className="text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-500 dark:from-blue-600 dark:to-purple-700 mb-6">
+          Welcome to Event Hub
+        </h1>
 
-        {/* Title and Description */}
-        <h3 className="text-2xl font-semibold text-center mb-4">Log In</h3>
-        <p className="text-sm text-center text-gray-700 dark:text-gray-400 mb-6">
-          Enter your registered account to access Event Hub.
+        {/* Subtitle */}
+        <p className="text-lg md:text-xl text-primary dark:text-white text-center max-w-lg mb-10 leading-relaxed">
+          Seamlessly manage events with advanced tools. Select your login type below to get started.
         </p>
 
-        {/* Email Field */}
-        <div>
-          <label htmlFor="email" className="text-sm block mb-2">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            placeholder="juandelacruz@gmail.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
-          />
+        {/* Login Buttons */}
+        <div className="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-6">
+          {/* User Login Button */}
+          <button
+            onClick={handleUserLogin}
+            className="relative px-10 py-4 text-lg font-semibold text-primary-900 bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-500 dark:to-cyan-600 rounded-full shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
+            disabled={userLoading}
+          >
+            {userLoading ? "Loading..." : "User Login"}
+          </button>
+
+          {/* Admin Login Button */}
+          <button
+            onClick={handleAdminLogin}
+            className="relative px-10 py-4 text-lg font-semibold text-primary-900 bg-gradient-to-r from-cyan-500 to-purple-500 dark:from-cyan-600 dark:to-purple-600 rounded-full shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-pink-500/50"
+            disabled={adminLoading}
+          >
+            {adminLoading ? "Loading..." : "Admin Login"}
+          </button>
         </div>
-
-        {/* Password Field */}
-        <div>
-          <label htmlFor="password" className="text-sm block mb-2">
-            Password
-          </label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-        </div>
-
-        {/* Error Message */}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
-        {/* Sign-In Button */}
-        <Button
-          type="submit"
-          className="w-full py-3 text-white bg-primary hover:bg-primary-dark rounded-lg transition mt-4"
-        >
-          Sign In
-        </Button>
-
-        {/* Additional Links */}
-        <div className="text-center mt-6">
-          <p className="text-sm text-gray-700 dark:text-gray-400">
-            Don&apos;t have an account?{" "}
-            <Link href="/sign-up" className="text-primary hover:underline">
-              Register here
-            </Link>
-          </p>
-          <Link href="/sign-up">
-            <div
-              role="button"
-              className="mt-4 inline-flex items-center justify-center w-10 h-10 bg-primary text-white rounded-full hover:bg-primary-dark transition"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </div>
-          </Link>
-        </div>
-      </form>
+      </div>
     </div>
   );
-};
-
-export default SignInPage;
+}

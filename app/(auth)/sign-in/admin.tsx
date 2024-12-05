@@ -1,0 +1,107 @@
+"use client";
+
+import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { authenticateAdmin } from "@/app/(auth)/sign-in/authService";
+import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { ModeToggle } from "@/components/mode-toggle";
+
+export default function Page() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSignIn = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const admin = await authenticateAdmin(email, password);
+
+      if (admin.role === "admin") {
+        router.push("/admin-dashboard");
+      } else {
+        setError("Access denied. This account does not have admin access.");
+      }
+    } catch (err: any) {
+      setError(err.message || "An unknown error occurred.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-transparent via-gray-100 to-transparent dark:via-gray-900 text-black dark:text-white transition-colors duration-300">
+      <form
+        onSubmit={handleSignIn}
+        className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
+      >
+        <div className="absolute top-4 right-4">
+          <ModeToggle />
+        </div>
+
+        <Link href="/" passHref>
+          <div className="w-full flex justify-center mb-6" aria-label="Go to Home">
+            <Image
+              src="/logodark.svg"
+              alt="Event Hub Logo"
+              width={120}
+              height={0}
+              className="object-contain"
+            />
+          </div>
+        </Link>
+
+        <h3 className="text-2xl font-semibold text-center mb-4">Admin Log In</h3>
+        <p className="text-sm text-center text-gray-700 dark:text-gray-400 mb-6">
+          Log in to access your Event Hub Admin Dashboard.
+        </p>
+
+        <div>
+          <label htmlFor="email" className="text-sm block mb-2">
+            Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            placeholder="admin@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="password" className="text-sm block mb-2">
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
+
+        {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+
+        <Button
+          type="submit"
+          className="w-full py-3 text-white bg-primary hover:bg-primary-dark rounded-lg transition mt-4"
+          disabled={loading}
+        >
+          {loading ? "Signing In..." : "Sign In"}
+        </Button>
+      </form>
+    </div>
+  );
+}
