@@ -1,29 +1,36 @@
 import React, { useState } from "react";
-import { addDoc, collection } from "firebase/firestore"; // Import Firestore functions
-import { getFirestore } from "firebase/firestore"; // Import firestore from your config file
+import Image from "next/image";
+import emailjs from "emailjs-com";
 
 export const HelpSection = () => {
   const [feedback, setFeedback] = useState("");
 
-  const firestore = getFirestore();
-
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!feedback.trim()) {
       alert("Please enter your feedback.");
       return;
     }
 
-    try {
-      await addDoc(collection(firestore, "faqFeedback"), {
-        feedback,
-        timestamp: new Date(), // optional
-      });
-     
-      setFeedback(""); // Reset input
-    } catch (error) {
-      console.error("Error submitting feedback: ", error);
-    
-    }
+    emailjs
+      .send(
+        "service_h750nv6",
+        "template_vh0udak",
+        {
+          from_name: "User",
+          message: feedback,
+          to_name: "EventHub",
+        },
+        "IEej5j-Bxu4chfoAF"
+      )
+      .then(
+        (response) => {
+          console.log("SUCCESS!", response.status, response.text);
+          setFeedback("");
+        },
+        (error) => {
+          console.error("FAILED...", error);
+        }
+      );
   };
 
   return (
@@ -61,7 +68,13 @@ export const HelpSection = () => {
         </div>
       </div>
       <div className="w-1/2 pl-4">
-        <img src="/logodark.svg" alt="Logo" className="w-full h-auto rounded-lg" />
+        <Image
+          src="/logodark.svg"
+          alt="Logo"
+          width={500} // Adjust width and height to your needs
+          height={300}
+          className="rounded-lg"
+        />
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import { Spinner } from '@/components/spinner';
-import { FeedbackModal } from './FeedbackModal';
 
 interface Event {
   id: string;
@@ -11,6 +10,7 @@ interface Event {
   overview: string;
   attendees: number;
 }
+//11-29-2024 EventList.
 
 interface EventWithFeedbackCount extends Event {
   feedbackCount: number;
@@ -31,11 +31,6 @@ const EventCard: React.FC<EventWithFeedbackCount> = ({ id, title, date, overview
       >
         Give Feedback
       </button>
-      <FeedbackModal
-        isOpen={showFeedback}
-        onClose={() => setShowFeedback(false)}
-        eventId={id}
-      />
     </div>
   );
 };

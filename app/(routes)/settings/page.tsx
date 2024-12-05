@@ -1,7 +1,6 @@
 "use client";
-
 import { HelpSection } from "./HelpSection";
-import { Notification } from "app/(routes)/settings/Notification";
+import { Notification } from "./Notification";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
@@ -153,72 +152,91 @@ const SettingsPage = () => {
         {activeSection === "account" && (
           <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
             <h3 className="text-xl font-bold mb-4">Account Information</h3>
-            <div>
-              <label htmlFor="firstName">First Name</label>
+            <p><strong>First Name:</strong> {firstName}</p>
+            <p><strong>Last Name:</strong> {lastName}</p>
+            <p><strong>Email:</strong> {user?.email || "N/A"}</p>
+            <div className="mt-4">
+              <label htmlFor="firstName" className="block mb-2">Edit First Name</label>
               <input
                 id="firstName"
-                type="text" // Valid input type
+                type="text"
+                title="Enter your first name"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
+                placeholder="First Name"
               />
-            </div>
-            <div className="mt-4">
-              <label htmlFor="lastName">Last Name</label>
+              <label htmlFor="lastName" className="block mt-4 mb-2">Edit Last Name</label>
               <input
                 id="lastName"
-                type="text" // Valid input type
+                type="text"
+                title="Enter your last name"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
+                placeholder="Last Name"
               />
+              <div className="mt-4 flex gap-x-4">
+                <Button className="bg-red-500 hover:bg-red-600" onClick={handleCancelChanges}>
+                  Cancel
+                </Button>
+                <Button className="bg-blue-500 hover:bg-blue-600" onClick={handleSaveChanges}>
+                  Save Changes
+                </Button>
+              </div>
             </div>
           </div>
         )}
+
         {activeSection === "password" && (
           <div className="bg-gray-200 dark:bg-gray-800 p-6 rounded-lg shadow-lg">
             <h3 className="text-xl font-bold mb-4">Change Password</h3>
-            <form onSubmit={handleChangePassword}>
+            <form onSubmit={handleChangePassword} className="space-y-4">
               <div>
-                <label htmlFor="currentPassword">Current Password</label>
+                <label htmlFor="currentPassword" className="block mb-2">Current Password</label>
                 <input
                   id="currentPassword"
-                  type="password" // Valid input type
+                  type="password"
+                  title="Enter your current password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
+                  placeholder="Current Password"
                 />
               </div>
-              <div className="mt-4">
-                <label htmlFor="newPassword">New Password</label>
+              <div>
+                <label htmlFor="newPassword" className="block mb-2">New Password</label>
                 <input
                   id="newPassword"
-                  type="password" // Valid input type
+                  type="password"
+                  title="Enter your new password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
+                  placeholder="New Password"
                 />
               </div>
-              <div className="mt-4">
-                <label htmlFor="confirmNewPassword">Confirm New Password</label>
+              <div>
+                <label htmlFor="confirmNewPassword" className="block mb-2">Confirm New Password</label>
                 <input
                   id="confirmNewPassword"
-                  type="password" // Valid input type
+                  type="password"
+                  title="Confirm your new password"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   className="w-full p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600"
+                  placeholder="Confirm New Password"
                 />
               </div>
               {error && <p className="text-red-500">{error}</p>}
               {message && <p className="text-green-500">{message}</p>}
-              <div className="mt-4">
-                <Button type="submit" className="bg-blue-500 hover:bg-blue-600">
-                  Change Password
-                </Button>
-              </div>
+              <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600">
+                Change Password
+              </Button>
             </form>
           </div>
         )}
+
         {activeSection === "notifications" && <Notification />}
         {activeSection === "help" && <HelpSection />}
       </div>
