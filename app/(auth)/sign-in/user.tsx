@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authenticateUser } from "@/app/(auth)/sign-in/authService";
+import { signOut } from "firebase/auth"; // Import Firebase signOut function
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
+import { auth } from "@/firebase/config"; // Import your Firebase config
 
 const UserLoginPage = () => {
   const [email, setEmail] = useState("");
@@ -21,31 +23,85 @@ const UserLoginPage = () => {
     setLoading(true);
 
     try {
+      if (!email || !password) {
+        throw new Error("Email and password fields cannot be empty.");
+      }
+
       const user = await authenticateUser(email, password);
 
-      // Check if the role is "user"
-      if (user.role === "user") {
-        router.push("/user-dashboard");
-      } else {
-        setError("Access denied. This account does not have user access.");
+      if (user.role !== "user") {
+        throw new Error("Access denied. This account does not have user access.");
       }
+
+      // Redirect to dashboard
+      router.push("/dashboard");
     } catch (err: any) {
-      setError(err.message || "An unknown error occurred.");
+      // Error handling
+      if (err.code === "auth/invalid-email") {
+        setError("Invalid email format. Please provide a valid email.");
+      } else if (err.code === "auth/user-not-found") {
+        setError("No account found with this email. Please register.");
+      } else if (err.code === "auth/wrong-password") {
+        setError("Incorrect password. Please try again.");
+      } else if (err.code === "auth/network-request-failed") {
+        setError("Network error. Please check your internet connection.");
+      } else if (err.message === "Access denied. This account does not have user access.") {
+        setError(err.message);
+      } else {
+        setError(err.message || "An unknown error occurred. Please try again later.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // Automatically log out when the page is being closed
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      signOut(auth) // Log out the user
+        .then(() => {
+          console.log("User logged out successfully");
+        })
+        .catch((err) => {
+          console.error("Error logging out:", err);
+        });
+      // Optionally, set a custom message (for some browsers, it may not show)
+      event.returnValue = "Are you sure you want to leave?";
+    };
+
+    // Add the event listener
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    // Clean up the event listener when the component is unmounted
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-transparent via-gray-100 to-transparent dark:via-gray-900 text-black dark:text-white transition-colors duration-300">
+    <div className="min-h-screen flex justify-center items-center bg-transparent text-black dark:text-white transition-colors duration-300">
       <form
         onSubmit={handleSignIn}
         className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
       >
+        {/* Back Button */}
+        <div className="absolute top-4 left-4">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg p-2"
+            aria-label="Go back"
+          >
+            Back
+          </button>
+        </div>
+
+        {/* Mode Toggle */}
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
 
+        {/* Logo */}
         <Link href="/" passHref>
           <div className="w-full flex justify-center mb-6" aria-label="Go to Home">
             <Image

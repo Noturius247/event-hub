@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { authenticateAdmin } from "@/app/(auth)/sign-in/authService";
+import { signInWithEmailAndPassword, User } from "firebase/auth"; 
+import { signOut } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
+import { auth, firestore } from "@/firebase/config";
 
 export default function Page() {
   const [email, setEmail] = useState("");
@@ -20,31 +23,110 @@ export default function Page() {
     setError(null);
     setLoading(true);
 
-    try {
-      const admin = await authenticateAdmin(email, password);
+    let isMounted = true; // Flag to check if the component is still mounted
 
-      if (admin.role === "admin") {
-        router.push("/admin-dashboard");
+    try {
+      console.log("Attempting sign-in with email:", email);
+
+      // Sign in the admin using Firebase Authentication
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const admin = userCredential.user as User;
+
+      console.log("Admin signed in:", admin);
+
+      if (admin.emailVerified) {
+        console.log("Email verified:", admin.emailVerified);
+
+        // Fetch the role from Firestore
+        const userDocRef = doc(firestore, "users", admin.uid);
+        const userDocSnap = await getDoc(userDocRef);
+
+        if (userDocSnap.exists()) {
+          const userData = userDocSnap.data();
+          console.log("User data from Firestore:", userData);
+
+          if (userData?.role === "admin") {
+            console.log("Redirecting to admin dashboard...");
+            if (isMounted) {
+              // Push to the admin dashboard route after successful login
+              router.push("/dashboard/admin-dashboard"); // Ensure correct path
+            }
+          } else {
+            setError("Access denied. This account does not have admin access.");
+          }
+        } else {
+          setError("User data not found.");
+        }
       } else {
-        setError("Access denied. This account does not have admin access.");
+        setError("Please verify your email before logging in.");
       }
     } catch (err: any) {
-      setError(err.message || "An unknown error occurred.");
+      console.error("Error during sign-in:", err);
+
+      if (err.code === "auth/invalid-email") {
+        setError("Invalid email format. Please provide a valid email.");
+      } else if (err.code === "auth/user-not-found") {
+        setError("No account found with this email. Please register.");
+      } else if (err.code === "auth/wrong-password") {
+        setError("Incorrect password. Please try again.");
+      } else if (err.code === "auth/network-request-failed") {
+        setError("Network error. Please check your internet connection.");
+      } else {
+        setError(err.message || "An unknown error occurred.");
+      }
     } finally {
       setLoading(false);
     }
+
+    // Cleanup function to set isMounted to false when the component unmounts
+    return () => {
+      isMounted = false;
+    };
   };
 
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      signOut(auth)
+        .then(() => {
+          console.log("Admin logged out successfully");
+        })
+        .catch((err) => {
+          console.error("Error logging out:", err);
+        });
+      event.returnValue = "Are you sure you want to leave?";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-transparent via-gray-100 to-transparent dark:via-gray-900 text-black dark:text-white transition-colors duration-300">
+    <div className="min-h-screen flex justify-center items-center bg-transparent text-black dark:text-white transition-colors duration-300">
       <form
         onSubmit={handleSignIn}
-        className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
+        className="w-full max-w-md p-8 bg-transparent border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
       >
+        {/* Back Button */}
+        <div className="absolute top-4 left-4">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg p-2"
+            aria-label="Go back"
+          >
+            Back
+          </button>
+        </div>
+
+        {/* Mode Toggle */}
         <div className="absolute top-4 right-4">
           <ModeToggle />
         </div>
 
+        {/* Logo */}
         <Link href="/" passHref>
           <div className="w-full flex justify-center mb-6" aria-label="Go to Home">
             <Image
@@ -62,6 +144,7 @@ export default function Page() {
           Log in to access your Event Hub Admin Dashboard.
         </p>
 
+        {/* Email Field */}
         <div>
           <label htmlFor="email" className="text-sm block mb-2">
             Email
@@ -77,6 +160,7 @@ export default function Page() {
           />
         </div>
 
+        {/* Password Field */}
         <div>
           <label htmlFor="password" className="text-sm block mb-2">
             Password
@@ -92,8 +176,10 @@ export default function Page() {
           />
         </div>
 
+        {/* Error Message */}
         {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
 
+        {/* Sign-In Button */}
         <Button
           type="submit"
           className="w-full py-3 text-white bg-primary hover:bg-primary-dark rounded-lg transition mt-4"
