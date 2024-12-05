@@ -1,36 +1,34 @@
 import React, { useState } from "react";
+import Image from "next/image";
 import emailjs from "emailjs-com";
-import { addDoc, collection } from "firebase/firestore"; // Import Firestore functions
-import { getFirestore } from "firebase/firestore"; // Import firestore from your config file
 
 export const HelpSection = () => {
   const [feedback, setFeedback] = useState("");
-
-  const firestore = getFirestore();
 
   const handleSubmit = () => {
     if (!feedback.trim()) {
       alert("Please enter your feedback.");
       return;
     }
-  
+
     emailjs
       .send(
-        "service_h750nv6", // Replace with your EmailJS service ID
-        "template_vh0udak", // Replace with your EmailJS template ID
-        { from_name: "User", // Replace with dynamic user input if available
-          message: feedback, // Pass the feedback as `message`
-          to_name: "EventHub", // Optional, matches {{to_name}} in your template }, // Data to send
+        "service_h750nv6",
+        "template_vh0udak",
+        {
+          from_name: "User",
+          message: feedback,
+          to_name: "EventHub",
         },
-        "IEej5j-Bxu4chfoAF" // Replace with your EmailJS user ID
+        "IEej5j-Bxu4chfoAF"
       )
       .then(
         (response) => {
           console.log("SUCCESS!", response.status, response.text);
-          setFeedback(""); // Reset input
+          setFeedback("");
         },
         (error) => {
-          console.error("FAILED...", error);  
+          console.error("FAILED...", error);
         }
       );
   };
@@ -70,7 +68,13 @@ export const HelpSection = () => {
         </div>
       </div>
       <div className="w-1/2 pl-4">
-        <img src="/logodark.svg" alt="Logo" className="w-full h-auto rounded-lg" />
+        <Image
+          src="/logodark.svg"
+          alt="Logo"
+          width={500} // Adjust width and height to your needs
+          height={300}
+          className="rounded-lg"
+        />
       </div>
     </div>
   );
