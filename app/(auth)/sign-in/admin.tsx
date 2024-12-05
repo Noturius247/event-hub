@@ -107,7 +107,7 @@ export default function Page() {
     <div className="min-h-screen flex justify-center items-center bg-transparent text-black dark:text-white transition-colors duration-300">
       <form
         onSubmit={handleSignIn}
-        className="w-full max-w-md p-8 bg-transparent border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
+        className="w-full max-w-lg p-6 bg-transparent border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
       >
         {/* Back Button */}
         <div className="absolute top-4 left-4">

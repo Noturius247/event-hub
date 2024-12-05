@@ -78,17 +78,28 @@ const UserLoginPage = () => {
     };
   }, []);
 
+  // Check if user is already logged in and redirect to dashboard if so
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      if (user) {
+        router.push("/dashboard"); // Redirect directly to the dashboard if already logged in
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
   return (
     <div className="min-h-screen flex justify-center items-center bg-transparent text-black dark:text-white transition-colors duration-300">
       <form
         onSubmit={handleSignIn}
-        className="w-full max-w-md p-8 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
+        className="w-full max-w-lg p-6 bg-white/50 dark:bg-black/30 border border-gray-300 dark:border-gray-600 border-opacity-30 backdrop-blur-md rounded-lg"
       >
         {/* Back Button */}
         <div className="absolute top-4 left-4">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => router.push("/")} // Navigate back to the login page
             className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg p-2"
             aria-label="Go back"
           >
