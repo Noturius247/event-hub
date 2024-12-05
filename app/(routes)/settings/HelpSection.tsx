@@ -1,11 +1,35 @@
 import React, { useState } from "react";
-import Image from "next/image";
+import Image from "next/image"; // Import the Image component
+import { addDoc, collection, Timestamp, getFirestore } from "firebase/firestore"; // Firestore functions
 import emailjs from "emailjs-com";
 
 export const HelpSection = () => {
   const [feedback, setFeedback] = useState("");
+  const [sendMethod, setSendMethod] = useState<"firestore" | "emailjs">("firestore"); // Choose sending method
 
-  const handleSubmit = () => {
+  const firestore = getFirestore();
+
+  const handleFirestoreSubmit = async () => {
+    if (!feedback.trim()) {
+      alert("Please enter your feedback.");
+      return;
+    }
+
+    try {
+      await addDoc(collection(firestore, "faqFeedback"), {
+        feedback,
+        timestamp: Timestamp.now(),
+      });
+
+      alert("Thank you for your feedback! It has been saved to Firestore.");
+      setFeedback(""); // Reset input
+    } catch (error) {
+      console.error("Error submitting feedback to Firestore: ", error);
+      alert("Failed to submit feedback. Please try again.");
+    }
+  };
+
+  const handleEmailSubmit = () => {
     if (!feedback.trim()) {
       alert("Please enter your feedback.");
       return;
@@ -25,12 +49,22 @@ export const HelpSection = () => {
       .then(
         (response) => {
           console.log("SUCCESS!", response.status, response.text);
-          setFeedback("");
+          alert("Thank you for your feedback! It has been sent via EmailJS.");
+          setFeedback(""); // Reset input
         },
         (error) => {
-          console.error("FAILED...", error);
+          console.error("Error submitting feedback via EmailJS: ", error);
+          alert("Failed to send feedback via Email. Please try again.");
         }
       );
+  };
+
+  const handleSubmit = () => {
+    if (sendMethod === "firestore") {
+      handleFirestoreSubmit();
+    } else if (sendMethod === "emailjs") {
+      handleEmailSubmit();
+    }
   };
 
   return (
@@ -47,7 +81,33 @@ export const HelpSection = () => {
           placeholder="Write your feedback here..."
         />
 
-        <p className="mt-4 text-gray-600">We value your input! Your feedback helps us improve our services.</p>
+        <div className="mt-4">
+          <label className="block mb-2 font-semibold">Choose a submission method:</label>
+          <div className="flex items-center space-x-4">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="sendMethod"
+                value="firestore"
+                checked={sendMethod === "firestore"}
+                onChange={() => setSendMethod("firestore")}
+                className="form-radio"
+              />
+              <span className="ml-2">Save to Firestore</span>
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="sendMethod"
+                value="emailjs"
+                checked={sendMethod === "emailjs"}
+                onChange={() => setSendMethod("emailjs")}
+                className="form-radio"
+              />
+              <span className="ml-2">Send via Email</span>
+            </label>
+          </div>
+        </div>
 
         <button
           onClick={handleSubmit}
