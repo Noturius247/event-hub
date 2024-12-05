@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { auth, firestore } from '../../../firebase/config'; // Import Firebase services
-import { getDoc, doc } from 'firebase/firestore';
+import React, { useState, useEffect, useCallback } from "react";
+import { auth, firestore } from "../../../firebase/config"; // Import Firebase services
+import { getDoc, doc } from "firebase/firestore";
 
 export const Notification: React.FC = () => {
   const [eventData, setEventData] = useState<any>(null); // Store event data
@@ -10,58 +10,62 @@ export const Notification: React.FC = () => {
 
   // Load event data and calculate notification time
   const loadEventData = useCallback(async () => {
-    const userId = auth.currentUser?.uid;
+    const userId = auth.currentUser?.uid; // Ensure user is authenticated
     if (userId) {
       try {
-        // Replace 'Independence Day' with the dynamic document ID
-        const eventDoc = await getDoc(doc(firestore, 'event', 'Independence Day'));
+        // Replace 'Independence Day' with dynamic event document ID
+        const eventDoc = await getDoc(doc(firestore, "event", "Independence Day"));
         if (eventDoc.exists()) {
           const event = eventDoc.data();
           setEventData(event);
 
           // Parse the date field and calculate notification time
           const eventDate = new Date(`${event.date}T00:00:00`); // Local timezone
-          const notificationTime = new Date(eventDate.getTime() - 5 * 60 * 1000);
+          const notificationTime = new Date(eventDate.getTime() - 5 * 60 * 1000); // 5 minutes before the event
           setNotificationTime(notificationTime);
         } else {
-          console.error('Event document does not exist.');
+          console.error("Event document does not exist.");
         }
       } catch (error) {
-        console.error('Error loading event data:', error);
+        console.error("Error loading event data:", error);
       }
     }
     setLoading(false);
   }, []);
 
+  // Load event data when the component mounts
   useEffect(() => {
     loadEventData();
   }, [loadEventData]);
 
+  // Toggle notification settings
   const toggleNotifications = async () => {
     try {
-      setNotificationsEnabled((prev) => !prev); // Optimistic UI update
-      console.log('Notification preference toggled:', !notificationsEnabled);
+      setNotificationsEnabled((prev) => !prev); // Optimistic toggle
+      console.log("Notification preference toggled:", !notificationsEnabled);
     } catch (error) {
-      console.error('Error updating notification settings:', error);
+      console.error("Error updating notification settings:", error);
     }
   };
 
+  // Show browser notification
   const showNotification = (message: string) => {
-    if ('Notification' in window) {
-      if (window.Notification.permission === 'granted') {
+    if ("Notification" in window) {
+      if (window.Notification.permission === "granted") {
         new window.Notification(message);
-      } else if (window.Notification.permission !== 'denied') {
+      } else if (window.Notification.permission !== "denied") {
         window.Notification.requestPermission().then((permission) => {
-          if (permission === 'granted') {
+          if (permission === "granted") {
             new window.Notification(message);
           }
         });
       }
     } else {
-      console.warn('Browser does not support notifications.');
+      console.warn("Browser does not support notifications.");
     }
   };
 
+  // Check if it's time to trigger the notification
   const checkNotificationTime = useCallback(() => {
     if (notificationsEnabled && notificationTime && new Date() >= notificationTime) {
       showNotification(`Reminder: ${eventData?.title} is coming up soon!`);
@@ -69,9 +73,10 @@ export const Notification: React.FC = () => {
     }
   }, [notificationsEnabled, notificationTime, eventData]);
 
+  // Set an interval to check notification time
   useEffect(() => {
     const interval = setInterval(checkNotificationTime, 10000); // Check every 10 seconds
-    return () => clearInterval(interval); // Cleanup interval when component unmounts
+    return () => clearInterval(interval); // Cleanup interval on component unmount
   }, [checkNotificationTime]);
 
   if (loading) {

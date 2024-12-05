@@ -1,13 +1,15 @@
 import React, { useState } from "react";
-import { addDoc, collection } from "firebase/firestore"; // Import Firestore functions
-import { getFirestore } from "firebase/firestore"; // Import firestore from your config file
+import Image from "next/image"; // Import the Image component
+import { addDoc, collection, Timestamp, getFirestore } from "firebase/firestore"; // Firestore functions
+import emailjs from "emailjs-com";
 
 export const HelpSection = () => {
   const [feedback, setFeedback] = useState("");
+  const [sendMethod, setSendMethod] = useState<"firestore" | "emailjs">("firestore"); // Choose sending method
 
   const firestore = getFirestore();
 
-  const handleSubmit = async () => {
+  const handleFirestoreSubmit = async () => {
     if (!feedback.trim()) {
       alert("Please enter your feedback.");
       return;
@@ -16,13 +18,52 @@ export const HelpSection = () => {
     try {
       await addDoc(collection(firestore, "faqFeedback"), {
         feedback,
-        timestamp: new Date(), // optional
+        timestamp: Timestamp.now(),
       });
-     
+
+      alert("Thank you for your feedback! It has been saved to Firestore.");
       setFeedback(""); // Reset input
     } catch (error) {
-      console.error("Error submitting feedback: ", error);
-    
+      console.error("Error submitting feedback to Firestore: ", error);
+      alert("Failed to submit feedback. Please try again.");
+    }
+  };
+
+  const handleEmailSubmit = () => {
+    if (!feedback.trim()) {
+      alert("Please enter your feedback.");
+      return;
+    }
+
+    emailjs
+      .send(
+        "service_h750nv6",
+        "template_vh0udak",
+        {
+          from_name: "User",
+          message: feedback,
+          to_name: "EventHub",
+        },
+        "IEej5j-Bxu4chfoAF"
+      )
+      .then(
+        (response) => {
+          console.log("SUCCESS!", response.status, response.text);
+          alert("Thank you for your feedback! It has been sent via EmailJS.");
+          setFeedback(""); // Reset input
+        },
+        (error) => {
+          console.error("Error submitting feedback via EmailJS: ", error);
+          alert("Failed to send feedback via Email. Please try again.");
+        }
+      );
+  };
+
+  const handleSubmit = () => {
+    if (sendMethod === "firestore") {
+      handleFirestoreSubmit();
+    } else if (sendMethod === "emailjs") {
+      handleEmailSubmit();
     }
   };
 
@@ -40,7 +81,33 @@ export const HelpSection = () => {
           placeholder="Write your feedback here..."
         />
 
-        <p className="mt-4 text-gray-600">We value your input! Your feedback helps us improve our services.</p>
+        <div className="mt-4">
+          <label className="block mb-2 font-semibold">Choose a submission method:</label>
+          <div className="flex items-center space-x-4">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="sendMethod"
+                value="firestore"
+                checked={sendMethod === "firestore"}
+                onChange={() => setSendMethod("firestore")}
+                className="form-radio"
+              />
+              <span className="ml-2">Save to Firestore</span>
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="sendMethod"
+                value="emailjs"
+                checked={sendMethod === "emailjs"}
+                onChange={() => setSendMethod("emailjs")}
+                className="form-radio"
+              />
+              <span className="ml-2">Send via Email</span>
+            </label>
+          </div>
+        </div>
 
         <button
           onClick={handleSubmit}
@@ -61,7 +128,13 @@ export const HelpSection = () => {
         </div>
       </div>
       <div className="w-1/2 pl-4">
-        <img src="/logodark.svg" alt="Logo" className="w-full h-auto rounded-lg" />
+        <Image
+          src="/logodark.svg"
+          alt="Logo"
+          width={500} // Adjust width and height to your needs
+          height={300}
+          className="rounded-lg"
+        />
       </div>
     </div>
   );
