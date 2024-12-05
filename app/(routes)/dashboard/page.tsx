@@ -146,7 +146,7 @@ const DashboardPage = () => {
             />
             <div>
               <h1 className="text-4xl font-bold text-blue-800 dark:text-white">
-                Dashboard
+                Admin Dashboard
               </h1>
               <p className="text-gray-600 dark:text-gray-300">
                 Insights into your events and performance.

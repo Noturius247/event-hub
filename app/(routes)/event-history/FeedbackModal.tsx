@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from '@/components/ui/dialog';
 import { addDoc, collection } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
+import { motion } from 'framer-motion';
 
 interface FeedbackModalProps {
     isOpen: boolean;
@@ -35,8 +34,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
         speakerRating: null,
         attendanceReason: null,
     });
-    const [feedbackSuccess, setFeedbackSuccess] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -46,127 +44,168 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose, e
                 ...feedback,
                 submittedAt: new Date().toISOString(),
             });
-            setFeedbackSuccess(true);
+            setToast({ message: 'Feedback submitted successfully!', type: 'success' });
             setTimeout(() => {
+                setToast(null);
                 onClose();
-                setFeedbackSuccess(false);
             }, 3000);
         } catch (error) {
             console.error('Error submitting feedback:', error);
-            setErrorMessage('Failed to submit feedback. Please try again later.');
+            setToast({ message: 'Failed to submit feedback. Please try again later.', type: 'error' });
         }
     };
 
-    const RadioGroup = ({ options, value, onChange, name }: {
-        options: Rating[],
-        value: Rating | null,
-        onChange: (value: Rating) => void,
-        name: string
+    const RatingInput = ({ label, value, onChange }: {
+        label: string;
+        value: Rating | null;
+        onChange: (value: Rating) => void;
     }) => (
         <div className="space-y-2">
-            {options.map((option) => (
-                <label key={option} className="flex items-center space-x-2">
-                    <input
-                        type="radio"
-                        name={name}
-                        value={option}
-                        checked={value === option}
-                        onChange={() => onChange(option)}
-                        className="form-radio"
-                    />
-                    <span>{option}</span>
-                </label>
-            ))}
+            <p className="font-medium text-gray-800 dark:text-gray-200">{label}</p>
+            <div className="flex space-x-4">
+                {['Excellent', 'Good', 'Average', 'Poor'].map((option) => (
+                    <motion.div
+                        key={option}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.95 }}
+                        className={`p-3 rounded-lg text-center cursor-pointer border transition ${
+                            value === option
+                                ? 'bg-gradient-to-r from-green-400 to-blue-500 text-white shadow-md'
+                                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:shadow-lg'
+                        }`}
+                        onClick={() => onChange(option as Rating)}
+                    >
+                        {option}
+                    </motion.div>
+                ))}
+            </div>
         </div>
     );
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-md max-h-[90vh] flex flex-col">
-                <DialogHeader className="flex-shrink-0">
-                    <DialogTitle>Event Feedback</DialogTitle>
+            <DialogContent className="max-w-lg bg-opacity-80 backdrop-blur-lg rounded-xl shadow-xl border border-gray-200 dark:border-gray-800">
+                <DialogHeader>
+                    <DialogTitle className="text-lg font-extrabold text-center text-gray-800 dark:text-gray-100">
+                        Share Your Feedback
+                    </DialogTitle>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-y-auto pr-6 -mr-6">
-                    {feedbackSuccess && <p className="text-green-500">Feedback submitted successfully!</p>}
-                    {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-                    
-                    <form id="feedback-form" onSubmit={handleSubmit} className="space-y-6">
-                        <div>
-                            <p className="font-medium mb-2">How would you rate your overall experience at the event?</p>
-                            <RadioGroup
-                                options={['Excellent', 'Good', 'Average', 'Poor']}
-                                value={feedback.overallExperience}
-                                onChange={(value) => setFeedback(prev => ({ ...prev, overallExperience: value }))}
-                                name="overallExperience"
-                            />
-                        </div>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 20 }}
+                    className="p-6 space-y-8"
+                >
+                    {toast && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                            className={`p-4 rounded-lg shadow-lg text-center transition ${
+                                toast.type === 'success'
+                                    ? 'bg-green-500 text-white'
+                                    : 'bg-red-500 text-white'
+                            }`}
+                        >
+                            {toast.message}
+                        </motion.div>
+                    )}
 
-                        <div>
-                            <p className="font-medium mb-2">How would you rate the venue/location?</p>
-                            <RadioGroup
-                                options={['Excellent', 'Good', 'Average', 'Poor']}
-                                value={feedback.venueRating}
-                                onChange={(value) => setFeedback(prev => ({ ...prev, venueRating: value }))}
-                                name="venueRating"
-                            />
-                        </div>
+                    <form id="feedback-form" onSubmit={handleSubmit}>
+                        <RatingInput
+                            label="How would you rate your overall experience?"
+                            value={feedback.overallExperience}
+                            onChange={(value) =>
+                                setFeedback((prev) => ({
+                                    ...prev,
+                                    overallExperience: value,
+                                }))
+                            }
+                        />
+                        <RatingInput
+                            label="How would you rate the venue/location?"
+                            value={feedback.venueRating}
+                            onChange={(value) =>
+                                setFeedback((prev) => ({
+                                    ...prev,
+                                    venueRating: value,
+                                }))
+                            }
+                        />
+                        <RatingInput
+                            label="How would you rate the speakers' expertise?"
+                            value={feedback.speakerRating}
+                            onChange={(value) =>
+                                setFeedback((prev) => ({
+                                    ...prev,
+                                    speakerRating: value,
+                                }))
+                            }
+                        />
 
-                        <div>
-                            <p className="font-medium mb-2">How would you rate the knowledge and expertise of the speakers or facilitators?</p>
-                            <RadioGroup
-                                options={['Excellent', 'Good', 'Average', 'Poor']}
-                                value={feedback.speakerRating}
-                                onChange={(value) => setFeedback(prev => ({ ...prev, speakerRating: value }))}
-                                name="speakerRating"
-                            />
-                        </div>
-
-                        <div>
-                            <p className="font-medium mb-2">What was your primary reason for attending this event?</p>
-                            <div className="space-y-2">
-                                {['Networking', 'Learning or gaining knowledge', 'Entertainment', 'Professional development', 'Other'].map((reason) => (
-                                    <label key={reason} className="flex items-center space-x-2">
-                                        <input
-                                            type="radio"
-                                            name="attendanceReason"
-                                            value={reason}
-                                            checked={feedback.attendanceReason === reason}
-                                            onChange={() => setFeedback(prev => ({ ...prev, attendanceReason: reason as Reason }))}
-                                            className="form-radio"
-                                        />
-                                        <span>{reason}</span>
-                                    </label>
+                        <div className="space-y-2">
+                            <p className="font-medium text-gray-800 dark:text-gray-200">
+                                What was your primary reason for attending?
+                            </p>
+                            <select
+                                value={feedback.attendanceReason || ''}
+                                onChange={(e) =>
+                                    setFeedback((prev) => ({
+                                        ...prev,
+                                        attendanceReason: e.target.value as Reason,
+                                    }))
+                                }
+                                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="" disabled>
+                                    Select a reason
+                                </option>
+                                {[
+                                    'Networking',
+                                    'Learning or gaining knowledge',
+                                    'Entertainment',
+                                    'Professional development',
+                                    'Other',
+                                ].map((reason) => (
+                                    <option key={reason} value={reason}>
+                                        {reason}
+                                    </option>
                                 ))}
-                            </div>
+                            </select>
                             {feedback.attendanceReason === 'Other' && (
                                 <input
                                     type="text"
                                     placeholder="Please specify"
-                                    className="mt-2 w-full p-2 border rounded"
                                     value={feedback.otherReason || ''}
-                                    onChange={(e) => setFeedback(prev => ({ ...prev, otherReason: e.target.value }))}
+                                    onChange={(e) =>
+                                        setFeedback((prev) => ({
+                                            ...prev,
+                                            otherReason: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500"
                                 />
                             )}
                         </div>
                     </form>
-                </div>
+                </motion.div>
 
-                <DialogFooter className="flex-shrink-0 mt-4">
+                <DialogFooter className="flex justify-between mt-6">
                     <button
-                        type="button"
                         onClick={onClose}
-                        className="px-4 py-2 border rounded hover:bg-gray-100"
+                        className="px-4 py-2 text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                     >
                         Cancel
                     </button>
-                    <button
+                    <motion.button
                         type="submit"
                         form="feedback-form"
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        whileHover={{ scale: 1.05 }}
+                        className="px-4 py-2 text-white bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow-md hover:shadow-lg"
                     >
                         Submit
-                    </button>
+                    </motion.button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
