@@ -23,6 +23,7 @@ const auth = getAuth(app);
 const firestore = getFirestore(app);
 const database = getDatabase(app);
 const storage = getStorage(app); // Initialize Firebase Storage
+const db = firestore; // Alias for Firestore
 
 // Export the initialized services
-export { app, auth, firestore, database, storage };
+export { app, auth, firestore, database, storage, db };
