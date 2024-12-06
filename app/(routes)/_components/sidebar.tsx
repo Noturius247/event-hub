@@ -3,48 +3,69 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { signOut } from "firebase/auth";
-import { User, History, LayoutDashboard, Settings, Calendar, LogOut } from "lucide-react";
+import { User, History, LayoutDashboard, Settings, Calendar, LogOut, Crown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { auth } from "@/firebase/config";
-
-const routes = [
-  {
-    label: "User Profile",
-    icon: User,
-    color: "text-cyan-500 dark:text-cyan-400",
-    href: "/user-profile",
-  },
-  {
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    color: "text-green-500 dark:text-green-400",
-    href: "/dashboard",
-  },
-  {
-    label: "Calendar",
-    icon: Calendar,
-    color: "text-yellow-500 dark:text-yellow-400",
-    href: "/calendar",
-  },
-  {
-    label: "Event History",
-    icon: History,
-    color: "text-red-500 dark:text-red-400",
-    href: "/event-history",
-  },
-  {
-    label: "Settings",
-    icon: Settings,
-    color: "text-purple-500 dark:text-purple-400",
-    href: "/settings",
-  },
-];
+import { auth, firestore } from "@/firebase/config";
+import { doc, getDoc } from "firebase/firestore";
 
 export const Sidebar = () => {
+  const [role, setRole] = useState<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      try {
+        const user = auth.currentUser;
+        if (user) {
+          const userDoc = await getDoc(doc(firestore, "users", user.uid));
+          const userData = userDoc.data();
+          setRole(userData?.role || "user"); // Default to "user" if no role is found
+        }
+      } catch (error) {
+        console.error("Error fetching user role:", error);
+        setRole("user"); // Default to "user" in case of an error
+      }
+    };
+
+    fetchUserRole();
+  }, []);
+
+  const routes = [
+    {
+      label: role === "admin" ? "Admin Profile" : "User Profile",
+      icon: role === "admin" ? Crown : User,
+      color: "text-cyan-500 dark:text-cyan-400",
+      href: "/user-profile",
+    },
+    {
+      label: "Dashboard",
+      icon: LayoutDashboard,
+      color: "text-green-500 dark:text-green-400",
+      href: "/dashboard",
+    },
+    {
+      label: "Calendar",
+      icon: Calendar,
+      color: "text-yellow-500 dark:text-yellow-400",
+      href: "/calendar",
+    },
+    {
+      label: "Event History",
+      icon: History,
+      color: "text-red-500 dark:text-red-400",
+      href: "/event-history",
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      color: "text-purple-500 dark:text-purple-400",
+      href: "/settings",
+    },
+  ];
 
   const handleLogout = async () => {
     try {
