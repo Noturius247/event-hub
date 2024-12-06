@@ -9,9 +9,10 @@ import { Settings } from "lucide-react";
 import { auth, firestore } from "@/firebase/config";
 import { Spinner } from "@/components/spinner";
 import { Heading } from "@/app/(routes)/_components/heading";
-import { Account } from "./Account";
-import { Notification } from "app/(routes)/settings/Notification";
-import { HelpSection } from "./HelpSection";
+import { Account } from "./Account"; // Account section
+import { Notification } from "app/(routes)/settings/Notification"; // Notification section
+import { HelpSection } from "./HelpSection"; // Help section
+import { ChangePassword } from "app/(routes)/settings/ChangePassword"; // ChangePassword section
 
 const SettingsPage = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -76,6 +77,7 @@ const SettingsPage = () => {
         {activeSection === "account" && (
           <Account user={user} userName={userName} setUserName={setUserName} />
         )}
+        {activeSection === "password" && <ChangePassword />}
         {activeSection === "notifications" && <Notification />}
         {activeSection === "help" && <HelpSection />}
       </div>
