@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import Profile from "@/app/(routes)/user-profile/pages/profile";
@@ -8,24 +9,45 @@ import EventsToday from "@/app/(routes)/user-profile/pages/events-today";
 import Notifications from "@/app/(routes)/user-profile/pages/notifications";
 import RecentActivities from "@/app/(routes)/user-profile/pages/recent-activities";
 import { FaUser, FaCalendarDay, FaBell, FaHistory, FaCrown } from "react-icons/fa";
+import { getAuth } from "firebase/auth";
 
 const UserProfilePage = () => {
   const [activePage, setActivePage] = useState<string>("profile");
-  const [userRole, setUserRole] = useState<string | null>(null); // Null while loading
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const { theme } = useTheme();
+  const auth = getAuth();
+  const router = useRouter();
 
   // Fetching user role
   useEffect(() => {
     const fetchUserRole = async () => {
-      // Simulate fetching role from API or Firebase
-      const role = await new Promise<string>((resolve) =>
-        setTimeout(() => resolve("admin"), 1000)
-      ); // Change "admin" to "user" to test both roles
-      setUserRole(role);
+      try {
+        setLoading(true);
+
+        // Fetch current user
+        const user = auth.currentUser;
+        if (!user) {
+          router.push("/login"); // Redirect to login if no user is logged in
+          return;
+        }
+
+        // Simulate fetching role from backend or Firebase
+        const role = await new Promise<string>((resolve) =>
+          setTimeout(() => resolve(user.email === "admin@example.com" ? "admin" : "user"), 1000) // Replace with real logic
+        );
+
+        setUserRole(role);
+      } catch (error) {
+        console.error("Error fetching user role:", error);
+        router.push("/error"); // Redirect to an error page if needed
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchUserRole();
-  }, []);
+  }, [auth, router]);
 
   const renderPage = () => {
     switch (activePage) {
@@ -57,18 +79,17 @@ const UserProfilePage = () => {
           : "bg-gradient-to-b from-gray-100 via-gray-200 to-white text-gray-800"
       }`}
     >
+      {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
         <div className="flex items-center justify-center mb-8 space-x-4">
-          {userRole === null ? (
+          {loading ? (
             <div className="flex items-center space-x-2">
               <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-              <h1 className="text-xl font-bold">
-                Loading Dashboard...
-              </h1>
+              <h1 className="text-xl font-bold">Loading Dashboard...</h1>
             </div>
           ) : userRole === "admin" ? (
             <>
@@ -81,7 +102,7 @@ const UserProfilePage = () => {
                 Admin Profile
               </h1>
             </>
-          ) : (
+          ) : userRole === "user" ? (
             <>
               <FaUser className="text-blue-500 text-4xl" />
               <h1
@@ -92,10 +113,12 @@ const UserProfilePage = () => {
                 User Profile
               </h1>
             </>
-          )}
+          ) : null}
         </div>
       </motion.div>
-      {userRole !== null && (
+
+      {/* Navigation Buttons */}
+      {userRole && !loading && (
         <>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -122,6 +145,8 @@ const UserProfilePage = () => {
               </button>
             ))}
           </motion.div>
+
+          {/* Page Content */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
