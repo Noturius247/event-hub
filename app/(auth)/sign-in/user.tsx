@@ -3,12 +3,13 @@
 import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authenticateUser } from "@/app/(auth)/sign-in/authService";
-import { signOut } from "firebase/auth"; // Import Firebase signOut function
+import { signOut } from "firebase/auth";
+import { collection, addDoc } from "firebase/firestore";
+import { auth, db } from "@/firebase/config"; // Import your Firebase config
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
-import { auth } from "@/firebase/config"; // Import your Firebase config
 
 const UserLoginPage = () => {
   const [email, setEmail] = useState("");
@@ -33,9 +34,25 @@ const UserLoginPage = () => {
         throw new Error("Access denied. This account does not have user access.");
       }
 
+      // Log successful login to Firestore
+      await addDoc(collection(db, "loginHistory"), {
+        email: user.email,
+        timestamp: new Date().toISOString(),
+        status: "success",
+        role: "user",
+      });
+
       // Redirect to dashboard
       router.push("/dashboard");
     } catch (err: any) {
+      // Log failed login attempt to Firestore
+      await addDoc(collection(db, "loginHistory"), {
+        email,
+        timestamp: new Date().toISOString(),
+        status: "failure",
+        error: err.message || "Unknown error",
+      });
+
       // Error handling
       if (err.code === "auth/invalid-email") {
         setError("Invalid email format. Please provide a valid email.");
@@ -55,34 +72,29 @@ const UserLoginPage = () => {
     }
   };
 
-  // Automatically log out when the page is being closed
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      signOut(auth) // Log out the user
+      signOut(auth)
         .then(() => {
           console.log("User logged out successfully");
         })
         .catch((err) => {
           console.error("Error logging out:", err);
         });
-      // Optionally, set a custom message (for some browsers, it may not show)
       event.returnValue = "Are you sure you want to leave?";
     };
 
-    // Add the event listener
     window.addEventListener("beforeunload", handleBeforeUnload);
 
-    // Clean up the event listener when the component is unmounted
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, []);
 
-  // Check if user is already logged in and redirect to dashboard if so
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) {
-        router.push("/dashboard"); // Redirect directly to the dashboard if already logged in
+        router.push("/user-dashboard");
       }
     });
 
@@ -99,7 +111,7 @@ const UserLoginPage = () => {
         <div className="absolute top-4 left-4">
           <button
             type="button"
-            onClick={() => router.push("/")} // Navigate back to the login page
+            onClick={() => router.push("/")}
             className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg p-2"
             aria-label="Go back"
           >
